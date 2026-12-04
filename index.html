@@ -247,12 +247,12 @@
           <div class="bg-white rounded-xl border border-[#E5E7EB] shadow-sm overflow-hidden">
             <div class="px-5 py-4 bg-[#0F2A4A] text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
-                <h2 class="text-sm font-bold uppercase tracking-wide">Danh mục Checklist Chứng từ Chuẩn hóa (Gate-Keeping Đầu vào)</h2>
-                <p class="text-xs text-blue-200 mt-0.5">Kiểm soát đầy đủ bộ chứng từ bắt buộc theo Loại hình tờ khai &amp; Chính sách quản lý chuyên ngành trước khi trích xuất OCR.</p>
+                <h2 class="text-sm font-bold uppercase tracking-wide">Checklist Kiểm tra Chứng từ Đầu vào Thông minh (Gate-Keeping 2 Lớp)</h2>
+                <p class="text-xs text-blue-200 mt-0.5">Khởi tạo động theo Loại hình tờ khai &amp; Nhóm hàng chuyên ngành — Tự động phân 2 lớp kiểm soát và gom yêu cầu bổ sung trọn gói 1 lần.</p>
               </div>
               <div id="checklistProgressPill" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-semibold shrink-0">
-                <span>Tiến độ khóa bước:</span>
-                <strong id="mandatoryCountText">7/7</strong>
+                <span>Chứng từ bắt buộc:</span>
+                <strong id="mandatoryCountText">6/7</strong>
               </div>
             </div>
 
@@ -284,33 +284,40 @@
               </div>
             </div>
 
-            <!-- Checklist Table -->
+            <!-- Checklist Table (2 Layers x 6 Business Columns) -->
             <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
+              <table class="w-full text-left border-collapse min-w-[920px]">
                 <thead>
-                  <tr class="bg-slate-50 border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th class="py-3 px-4 w-12 text-center">Chọn</th>
-                    <th class="py-3 px-4 w-12 text-center">STT</th>
-                    <th class="py-3 px-4">Tên Chứng từ &amp; Tham chiếu</th>
-                    <th class="py-3 px-4">Mức độ Kiểm soát</th>
-                    <th class="py-3 px-4">Trạng thái Tiếp nhận</th>
+                  <tr class="bg-slate-100 border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                    <th class="py-3 px-3 w-24 text-center">Trạng thái &amp; STT</th>
+                    <th class="py-3 px-3 w-52">Chứng từ</th>
+                    <th class="py-3 px-3 w-40">Bên phát hành</th>
+                    <th class="py-3 px-3 w-40">Căn cứ pháp lý</th>
+                    <th class="py-3 px-3 w-52">Tính chất kiểm soát</th>
+                    <th class="py-3 px-3">Điểm kiểm tra khi nhận (Chi tiết đối chiếu)</th>
                   </tr>
                 </thead>
-                <tbody id="checklistTableBody" class="divide-y divide-[#E5E7EB] text-sm">
+                <tbody id="checklistTableBody" class="divide-y divide-[#E5E7EB] text-xs">
                   <!-- Rendered via JS -->
                 </tbody>
               </table>
             </div>
 
-            <!-- Gate-keeping Alert & Action Footer -->
-            <div class="p-5 bg-slate-50 border-t border-[#E5E7EB] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <!-- Gate-keeping Alert & One-Shot Request Footer -->
+            <div class="p-5 bg-slate-50 border-t border-[#E5E7EB] flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
               <div id="gatekeepingStatusBox" class="flex-1">
                 <!-- Rendered dynamically: Red lock alert or Green ready alert -->
               </div>
-              <button type="button" id="btnProceedStep2" onclick="proceedToStep2()" class="px-5 py-2.5 rounded-lg text-sm font-bold text-white flex items-center justify-center gap-2 transition-all shrink-0 shadow-sm">
-                <span>Chuyển sang Bước 2: AI Trích xuất &amp; Đối chiếu</span>
-                <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              </button>
+              <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button type="button" id="btnBundleRequest" onclick="openMissingDocsModal()" class="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#1D4ED8] hover:bg-blue-700 flex items-center justify-center gap-2 transition-all shadow-sm">
+                  <i data-lucide="mail-plus" class="w-4 h-4"></i>
+                  <span>Tạo thông báo yêu cầu bổ sung trọn gói (1 lần)</span>
+                </button>
+                <button type="button" id="btnProceedStep2" onclick="proceedToStep2()" class="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-white flex items-center justify-center gap-2 transition-all shrink-0 shadow-sm">
+                  <i data-lucide="lock" class="w-4 h-4"></i>
+                  <span>Chuyển sang bộ phận TTHQ</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -806,6 +813,60 @@
     </div>
   </div>
 
+  <!-- One-Shot Missing Document Request Modal -->
+  <div id="missingDocsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-[#E5E7EB] overflow-hidden animate-fade-in flex flex-col max-h-[90vh]">
+      <div class="bg-[#0F2A4A] px-6 py-4 text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-[#1D4ED8] text-white flex items-center justify-center shrink-0">
+            <i data-lucide="mail-plus" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold uppercase tracking-wide">Thông báo Yêu cầu Bổ sung Chứng từ Trọn gói (1 lần)</h3>
+            <p class="text-[11px] text-blue-200 mt-0.5">Tự động tổng hợp toàn bộ chứng từ còn thiếu kèm căn cứ pháp lý &amp; điểm đối chiếu</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeMissingDocsModal()" class="p-1.5 rounded-lg text-blue-200 hover:bg-white/10 hover:text-white" aria-label="Đóng hộp thoại">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto scrollbar-thin text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 border border-[#E5E7EB] rounded-xl p-3.5">
+          <div>
+            <div class="text-[10px] font-bold uppercase text-slate-500">Gửi đến Khách hàng</div>
+            <div id="reqModalCustomer" class="font-bold text-[#0F2A4A] mt-0.5"></div>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase text-slate-500">Tiêu đề Email / Tin nhắn</div>
+            <div id="reqModalSubject" class="font-semibold text-slate-800 mt-0.5"></div>
+          </div>
+        </div>
+
+        <div id="reqModalMissingSummary" class="space-y-2">
+          <!-- Missing chips summary -->
+        </div>
+
+        <div>
+          <label for="reqModalBody" class="block text-[11px] font-bold uppercase text-[#0F2A4A] mb-1.5">Nội dung soạn sẵn (Có thể chỉnh sửa trực tiếp trước khi gửi)</label>
+          <textarea id="reqModalBody" rows="11" class="w-full p-3 text-xs leading-relaxed font-mono bg-white border border-[#E5E7EB] rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/30 focus:border-[#1D4ED8]"></textarea>
+        </div>
+      </div>
+      <div class="px-5 py-4 bg-slate-50 border-t border-[#E5E7EB] flex flex-wrap items-center justify-end gap-2.5 shrink-0">
+        <button type="button" onclick="closeMissingDocsModal()" class="px-4 py-2 rounded-lg border border-[#E5E7EB] bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold">
+          Đóng
+        </button>
+        <button type="button" onclick="copyMissingDocsRequest()" class="px-4 py-2 rounded-lg border border-[#1D4ED8] text-[#1D4ED8] hover:bg-blue-50 text-xs font-bold flex items-center gap-1.5">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span>Sao chép nội dung</span>
+        </button>
+        <button type="button" onclick="sendMissingDocsRequest()" class="px-4 py-2 rounded-lg bg-[#1D4ED8] hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <span>Gửi thông báo &amp; Ghi Audit Log</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
@@ -855,44 +916,245 @@
     };
 
     function getChecklistItems(loaiHinh, nhomHang) {
+      const MUST_LABEL = 'Bắt buộc (Khóa chuyển bước nếu thiếu)';
+      const WARN_LABEL = 'Yêu cầu trước thông quan (Cảnh báo bổ sung trước Bước 4)';
+
       if (nhomHang === 'WOOD_4407') {
         const items = [
-          { id: 'c1', name: 'Hợp đồng thương mại', ref: 'Sales Contract 00111', mandatory: true, levelLabel: 'Bắt buộc (Khóa bước)' },
-          { id: 'c2', name: 'Hóa đơn thương mại', ref: 'Commercial Invoice 00111', mandatory: true, levelLabel: 'Bắt buộc (Khóa bước)' },
-          { id: 'c3', name: 'Phiếu đóng gói', ref: 'Packing List', mandatory: true, levelLabel: 'Bắt buộc (Khóa bước)' },
-          { id: 'c4', name: 'Vận đơn đường biển & EDO', ref: 'Bill of Lading OOLU2324033610', mandatory: true, levelLabel: 'Bắt buộc (Khóa bước)' },
-          { id: 'c5', name: 'Giấy chứng nhận kiểm dịch thực vật nước xuất khẩu', ref: 'Phytosanitary Certificate - USDA', mandatory: true, levelLabel: 'Bắt buộc (Khóa bước)' },
-          { id: 'c6', name: 'Bảng kê gỗ nhập khẩu', ref: 'Mẫu số 01 theo NĐ 102/2020/NĐ-CP - 26/029/BKGNK', mandatory: true, levelLabel: 'Bắt buộc (Khóa bước)' },
-          { id: 'c7', name: 'Giấy đăng ký kiểm dịch thực vật & Chứng thư KDTV', ref: '41846/26/0201/ĐĐK', mandatory: false, levelLabel: 'Cảnh báo vàng' },
+          {
+            id: 'c1',
+            layer: 1,
+            name: 'Hợp đồng thương mại',
+            ref: 'Sales Contract 00111',
+            issuer: 'Seller & Buyer (Return Gold)',
+            legalBasis: 'Luật Thương mại 2005; TT 38/2015/TT-BTC',
+            mandatory: true,
+            defaultChecked: true,
+            levelLabel: MUST_LABEL,
+            checkpoints: [
+              'Khớp số hợp đồng 00111, tên hàng POPLAR KD LUMBER',
+              'Kiểm tra điều khoản thanh toán bên thứ 3 (Seller: Fantastic Image / Shipper: Ally Global Logistics)',
+            ],
+          },
+          {
+            id: 'c2',
+            layer: 1,
+            name: 'Hóa đơn thương mại',
+            ref: 'Commercial Invoice 00111',
+            issuer: 'Fantastic Image International Ltd.',
+            legalBasis: 'TT 38/2015/TT-BTC; TT 39/2018/TT-BTC',
+            mandatory: true,
+            defaultChecked: true,
+            levelLabel: MUST_LABEL,
+            checkpoints: [
+              'Trị giá 32.320,64 USD — Điều kiện giao hàng CIF Cát Lái',
+              'Số lượng 36,728 MBF, khớp hợp đồng 00111 và đơn giá quy chuẩn',
+            ],
+          },
+          {
+            id: 'c3',
+            layer: 1,
+            name: 'Phiếu đóng gói',
+            ref: 'Packing List',
+            issuer: 'Seller / Nhà cung cấp gỗ Mỹ',
+            legalBasis: 'TT 38/2015/TT-BTC',
+            mandatory: true,
+            defaultChecked: true,
+            levelLabel: MUST_LABEL,
+            checkpoints: [
+              'Quy cách 29 Bundles; thể tích 86,678 CBM (tương đương 36,728 MBF)',
+              'Trọng lượng Cả bì (Gross) 45.911 KG; Trọng lượng Tịnh (Net) 44.992 KG',
+            ],
+          },
+          {
+            id: 'c4',
+            layer: 1,
+            name: 'Vận đơn đường biển & EDO',
+            ref: 'Bill of Lading OOLU2324033610',
+            issuer: 'Hãng tàu OOCL / Đại lý giao nhận',
+            legalBasis: 'TT 38/2015/TT-BTC; Bộ luật Hàng hải 2015',
+            mandatory: true,
+            defaultChecked: true,
+            levelLabel: MUST_LABEL,
+            checkpoints: [
+              'Số vận đơn OOLU2324033610; Shipper Ally Global Logistics LLC',
+              'Số Container / Seal: TXGU4101105 / 4974602 & CSNU6857161 / 4974603; còn hạn EDO',
+            ],
+          },
+          {
+            id: 'c5',
+            layer: 2,
+            name: 'Giấy chứng nhận kiểm dịch thực vật nước xuất',
+            ref: 'Phytosanitary Certificate - USDA',
+            issuer: 'Bộ Nông nghiệp Mỹ (USDA)',
+            legalBasis: 'TT 30/2014/TT-BNNPTNT; Luật BV&KDTV',
+            mandatory: true,
+            defaultChecked: true,
+            levelLabel: MUST_LABEL,
+            checkpoints: [
+              'Tên khoa học Liriodendron tulipifera (Ngoài danh mục CITES - Hợp lệ)',
+              'Khớp 29 Bundles, 86,678 CBM, Net 44.992 KG và số Container trên B/L',
+            ],
+          },
+          {
+            id: 'c6',
+            layer: 2,
+            name: 'Bảng kê gỗ nhập khẩu',
+            ref: 'Mẫu số 01 theo NĐ 102/2020/NĐ-CP - 26/029/BKGNK',
+            issuer: 'Return Gold lập (Doanh nghiệp NK)',
+            legalBasis: 'NĐ 102/2020/NĐ-CP (Hệ thống VNTLAS)',
+            mandatory: true,
+            defaultChecked: false,
+            levelLabel: MUST_LABEL,
+            checkpoints: [
+              'Lập đúng Mẫu số 01, ký đóng dấu Return Gold, mã bảng kê 26/029/BKGNK',
+              'Khớp loài Liriodendron tulipifera, xuất xứ Mỹ và tổng khối lượng 86,678 CBM',
+            ],
+          },
+          {
+            id: 'c7',
+            layer: 2,
+            name: 'Giấy đăng ký kiểm dịch thực vật nhập khẩu',
+            ref: 'Số đăng ký 41846/26/0201/ĐĐK',
+            issuer: 'Chi cục KDTV Vùng II',
+            legalBasis: 'TT 30/2014/TT-BNNPTNT; TT 33/2014/TT-BNNPTNT',
+            mandatory: false,
+            defaultChecked: false,
+            levelLabel: WARN_LABEL,
+            checkpoints: [
+              'Kiểm tra số đăng ký 41846/26/0201/ĐĐK khớp vận đơn OOLU2324033610',
+              'Cho phép nợ Chứng thư KDTV (mã VV02) và bổ sung hoàn tất trước Bước 4',
+            ],
+          },
         ];
+
         if (loaiHinh === 'E31') {
-          items.push({ id: 'c8', name: 'Xác nhận thông báo cơ sở sản xuất & mã NPL loại hình E31', ref: 'Hồ sơ quản lý SXXK', mandatory: true, levelLabel: 'Bắt buộc (Khóa bước)' });
+          items.push({
+            id: 'c8',
+            layer: 2,
+            name: 'Hồ sơ điều kiện loại hình E31 (Thông báo CSSX & Mã NPL)',
+            ref: 'Hồ sơ quản lý SXXK - Return Gold',
+            issuer: 'Return Gold / Chi cục Hải quan quản lý',
+            legalBasis: 'NĐ 134/2016/NĐ-CP; TT 39/2018/TT-BTC',
+            mandatory: true,
+            defaultChecked: true,
+            levelLabel: MUST_LABEL,
+            checkpoints: [
+              'Xác nhận đã nộp Thông báo Cơ sở sản xuất (CSSX) với cơ quan Hải quan',
+              'Khớp mã Nguyên phụ liệu (NPL) gỗ hoàng dương xẻ trong hệ thống báo cáo quyết toán E31',
+            ],
+          });
         } else {
-          items.push({ id: 'c8', name: 'Chứng nhận xuất xứ (C/O) hưởng thuế suất ưu đãi (nếu có)', ref: 'Form D / E / RCEP', mandatory: false, levelLabel: 'Cảnh báo vàng' });
+          items.push({
+            id: 'c8',
+            layer: 2,
+            name: 'Chứng nhận xuất xứ (C/O) hưởng thuế suất ưu đãi',
+            ref: 'Form D / E / RCEP (nếu có)',
+            issuer: 'Cơ quan cấp C/O nước xuất khẩu',
+            legalBasis: 'NĐ 31/2018/NĐ-CP; TT 33/2023/TT-BTC',
+            mandatory: false,
+            defaultChecked: false,
+            levelLabel: WARN_LABEL,
+            checkpoints: [
+              'Kiểm tra tiêu chí xuất xứ, mã HS 4407.97 và thông tin hóa đơn bên thứ 3',
+              'Bổ sung bản gốc/C/O điện tử trước thời điểm thông quan',
+            ],
+          });
         }
         return items;
       }
 
       if (nhomHang === 'TEXTILE') {
         return [
-          { id: 't1', name: 'Hợp đồng thương mại (Sales Contract)', ref: 'Hợp đồng mua bán NPL', mandatory: true, levelLabel: 'Bắt buộc (Khóa bước)' },
-          { id: 't2', name: 'Hóa đơn thương mại (Commercial Invoice)', ref: 'Chi tiết định lượng & đơn giá', mandatory: true, levelLabel: 'Bắt buộc (Khóa bước)' },
-          { id: 't3', name: 'Phiếu đóng gói chi tiết (Packing List)', ref: 'Bảng kê số cuộn / Yard / Mét', mandatory: true, levelLabel: 'Bắt buộc (Khóa bước)' },
-          { id: 't4', name: 'Vận đơn (B/L / AWB) & EDO', ref: 'Chứng từ vận tải', mandatory: true, levelLabel: 'Bắt buộc (Khóa bước)' },
-          { id: 't5', name: 'Chứng nhận xuất xứ hàng hóa (C/O)', ref: 'Phục vụ ưu đãi thuế quan', mandatory: false, levelLabel: 'Cảnh báo vàng' },
-          { id: 't6', name: loaiHinh === 'E31' ? 'Xác nhận mã NPL & định mức SXXK loại hình E31' : 'Bản công bố hợp quy sản phẩm dệt may (QCVN 01:2017)', ref: loaiHinh === 'E31' ? 'Danh mục NPL E31' : 'Kiểm tra chuyên ngành', mandatory: true, levelLabel: 'Bắt buộc (Khóa bước)' },
+          {
+            id: 't1', layer: 1, name: 'Hợp đồng thương mại', ref: 'Sales Contract NPL',
+            issuer: 'Seller & Buyer', legalBasis: 'Luật Thương mại 2005',
+            mandatory: true, defaultChecked: false, levelLabel: MUST_LABEL,
+            checkpoints: ['Khớp số hợp đồng, điều khoản giao hàng & thanh toán', 'Kiểm tra danh mục vải/sợi nhập khẩu'],
+          },
+          {
+            id: 't2', layer: 1, name: 'Hóa đơn thương mại', ref: 'Commercial Invoice',
+            issuer: 'Nhà cung cấp nước ngoài', legalBasis: 'TT 38/2015/TT-BTC',
+            mandatory: true, defaultChecked: false, levelLabel: MUST_LABEL,
+            checkpoints: ['Kiểm tra đơn giá theo mét/yard/kg và tổng trị giá', 'Khớp thông tin Consignee & Seller'],
+          },
+          {
+            id: 't3', layer: 1, name: 'Phiếu đóng gói chi tiết', ref: 'Packing List',
+            issuer: 'Nhà cung cấp', legalBasis: 'TT 38/2015/TT-BTC',
+            mandatory: true, defaultChecked: false, levelLabel: MUST_LABEL,
+            checkpoints: ['Chi tiết số cuộn (Rolls), khổ vải, định lượng GSM', 'Khớp Gross Weight & Net Weight'],
+          },
+          {
+            id: 't4', layer: 1, name: 'Vận đơn (B/L / AWB) & EDO', ref: 'Chứng từ vận tải',
+            issuer: 'Hãng tàu / Hãng bay', legalBasis: 'TT 38/2015/TT-BTC',
+            mandatory: true, defaultChecked: false, levelLabel: MUST_LABEL,
+            checkpoints: ['Khớp số vận đơn, số container/seal và cảng dỡ hàng', 'Xác nhận tình trạng EDO/Surrendered B/L'],
+          },
+          {
+            id: 't5', layer: 2, name: 'Chứng nhận xuất xứ hàng hóa (C/O)', ref: 'Form E / D / AK / CPTPP',
+            issuer: 'Cơ quan cấp C/O', legalBasis: 'TT 33/2023/TT-BTC',
+            mandatory: false, defaultChecked: false, levelLabel: WARN_LABEL,
+            checkpoints: ['Kiểm tra quy tắc xuất xứ dệt may (từ sợi/vải trở đi)', 'Bổ sung trước khi thông quan để hưởng thuế ưu đãi'],
+          },
+          {
+            id: 't6', layer: 2,
+            name: loaiHinh === 'E31' ? 'Hồ sơ điều kiện E31 (Thông báo CSSX & Mã NPL dệt may)' : 'Công bố hợp quy dệt may (QCVN 01:2017/BCT)',
+            ref: loaiHinh === 'E31' ? 'Danh mục NPL SXXK' : 'Kiểm tra chuyên ngành',
+            issuer: loaiHinh === 'E31' ? 'Doanh nghiệp / Hải quan' : 'Tổ chức chứng nhận hợp quy',
+            legalBasis: loaiHinh === 'E31' ? 'NĐ 134/2016/NĐ-CP' : 'TT 21/2017/TT-BCT',
+            mandatory: true, defaultChecked: false, levelLabel: MUST_LABEL,
+            checkpoints: [
+              loaiHinh === 'E31' ? 'Xác nhận mã NPL và thông báo cơ sở sản xuất E31' : 'Kiểm tra giới hạn Formaldehyt & Amin thơm',
+              'Đảm bảo khớp mã HS và mô tả hàng hóa trên tờ khai',
+            ],
+          },
         ];
       }
 
       // MACHINERY
       return [
-        { id: 'm1', name: 'Hợp đồng thương mại & Phụ lục kỹ thuật', ref: 'Sales Contract', mandatory: true, levelLabel: 'Bắt buộc (Khóa bước)' },
-        { id: 'm2', name: 'Hóa đơn thương mại (Commercial Invoice)', ref: 'Thể hiện Model, Serial, Năm SX', mandatory: true, levelLabel: 'Bắt buộc (Khóa bước)' },
-        { id: 'm3', name: 'Phiếu đóng gói (Packing List)', ref: 'Chi tiết kiện gỗ / kích thước', mandatory: true, levelLabel: 'Bắt buộc (Khóa bước)' },
-        { id: 'm4', name: 'Vận đơn đường biển (B/L) & EDO', ref: 'Chứng từ vận tải', mandatory: true, levelLabel: 'Bắt buộc (Khóa bước)' },
-        { id: 'm5', name: 'Catalogue / Tài liệu kỹ thuật thiết bị', ref: 'Xác định mã HS & công suất', mandatory: true, levelLabel: 'Bắt buộc (Khóa bước)' },
-        { id: 'm6', name: 'Chứng thư giám định máy móc đã qua sử dụng (nếu có)', ref: 'Quyết định 18/2019/QĐ-TTg', mandatory: false, levelLabel: 'Cảnh báo vàng' },
-        { id: 'm7', name: 'Đăng ký kiểm tra chất lượng / Hiệu suất năng lượng', ref: 'Hồ sơ chuyên ngành', mandatory: true, levelLabel: 'Bắt buộc (Khóa bước)' },
+        {
+          id: 'm1', layer: 1, name: 'Hợp đồng thương mại & Phụ lục kỹ thuật', ref: 'Sales Contract',
+          issuer: 'Seller & Buyer', legalBasis: 'Luật Thương mại 2005',
+          mandatory: true, defaultChecked: false, levelLabel: MUST_LABEL,
+          checkpoints: ['Khớp tên thiết bị, Model, công suất và cấu hình đồng bộ', 'Kiểm tra điều khoản bảo hành & thanh toán'],
+        },
+        {
+          id: 'm2', layer: 1, name: 'Hóa đơn thương mại', ref: 'Commercial Invoice',
+          issuer: 'Nhà sản xuất / Seller', legalBasis: 'TT 38/2015/TT-BTC',
+          mandatory: true, defaultChecked: false, levelLabel: MUST_LABEL,
+          checkpoints: ['Thể hiện rõ Model, Serial, Năm sản xuất, tình trạng mới/cũ', 'Khớp trị giá máy chính và linh kiện đi kèm'],
+        },
+        {
+          id: 'm3', layer: 1, name: 'Phiếu đóng gói chi tiết', ref: 'Packing List',
+          issuer: 'Nhà sản xuất / Seller', legalBasis: 'TT 38/2015/TT-BTC',
+          mandatory: true, defaultChecked: false, levelLabel: MUST_LABEL,
+          checkpoints: ['Chi tiết số kiện gỗ, kích thước và trọng lượng từng kiện', 'Kiểm tra dấu hun trùng ISPM 15 nếu đóng kiện gỗ'],
+        },
+        {
+          id: 'm4', layer: 1, name: 'Vận đơn đường biển (B/L) & EDO', ref: 'Chứng từ vận tải',
+          issuer: 'Hãng tàu', legalBasis: 'TT 38/2015/TT-BTC',
+          mandatory: true, defaultChecked: false, levelLabel: MUST_LABEL,
+          checkpoints: ['Khớp số vận đơn, số container/seal (Flat Rack / Open Top nếu quá khổ)', 'Kiểm tra hạn lưu bãi DEM/DET'],
+        },
+        {
+          id: 'm5', layer: 2, name: 'Catalogue / Tài liệu kỹ thuật thiết bị', ref: 'Technical Datasheet',
+          issuer: 'Nhà sản xuất', legalBasis: 'TT 14/2015/TT-BTC',
+          mandatory: true, defaultChecked: false, levelLabel: MUST_LABEL,
+          checkpoints: ['Làm căn cứ áp mã HS chính xác và xác định công năng máy', 'Khớp thông số kỹ thuật trên tem nhãn thực tế'],
+        },
+        {
+          id: 'm6', layer: 2, name: 'Chứng thư giám định máy móc đã qua sử dụng', ref: 'Quyết định 18/2019/QĐ-TTg',
+          issuer: 'Tổ chức giám định chỉ định', legalBasis: 'QĐ 18/2019/QĐ-TTg',
+          mandatory: false, defaultChecked: false, levelLabel: WARN_LABEL,
+          checkpoints: ['Xác nhận tuổi thiết bị ≤ 10 năm và tiêu chuẩn an toàn', 'Bổ sung chứng thư chính thức trước khi thông quan'],
+        },
+        {
+          id: 'm7', layer: 2, name: 'Đăng ký kiểm tra chất lượng / Hiệu suất năng lượng', ref: 'Hồ sơ chuyên ngành',
+          issuer: 'Cơ quan kiểm tra chuyên ngành', legalBasis: 'NĐ 74/2018/NĐ-CP',
+          mandatory: true, defaultChecked: false, levelLabel: MUST_LABEL,
+          checkpoints: ['Xác nhận số tiếp nhận đăng ký kiểm tra chất lượng trên Cổng 1 cửa', 'Khớp mã HS và danh sách model thiết bị'],
+        },
       ];
     }
 
@@ -1017,19 +1279,19 @@
 
         const items = getChecklistItems('E31', 'WOOD_4407');
         state.checklistChecked = {};
-        items.forEach((it) => { state.checklistChecked[it.id] = true; });
+        items.forEach((it) => { state.checklistChecked[it.id] = Boolean(it.defaultChecked); });
 
         state.files = SAMPLE_FILES.map((f) => ({ ...f, status: 'done', progress: 100 }));
         state.auditLog = [
           {
             time: formatNowTimestamp(),
-            actor: 'AI Cross-Check Engine',
-            message: 'Khởi tạo hồ sơ mẫu UI-IMP-2606-033610 — Đã quét 6 chứng từ và sẵn sàng đối chiếu.',
-            badgeText: 'Sẵn sàng xử lý',
-            badgeType: 'info',
+            actor: 'Gate-Keeping Engine',
+            message: 'Khởi tạo lô hàng mẫu UI-IMP-2606-033610 (E31 - Gỗ xẻ HS 4407): Thiếu Mục 6 (Bảng kê gỗ Mẫu 01) — Đang khóa chuyển hồ sơ sang TTHQ.',
+            badgeText: 'Khóa Gate-Keeping',
+            badgeType: 'error',
           },
         ];
-        showToast('Đã tải Lô hàng Mẫu E31 - Gỗ xẻ (UI-IMP-2606-033610) với đầy đủ dữ liệu.', 'info');
+        showToast('Lô mẫu E31 đã tải: Mục 6 (Bảng kê gỗ Mẫu 01) đang để trống để test khóa Gate-Keeping & Tạo thông báo bổ sung 1 lần.', 'warning');
       } else {
         btnNew.className = 'px-3 py-1.5 rounded-md text-xs font-semibold transition-all bg-[#1D4ED8] text-white shadow-sm';
         btnSample.className = 'px-3 py-1.5 rounded-md text-xs font-semibold transition-all text-blue-200 hover:text-white';
@@ -1207,7 +1469,9 @@
       const items = getChecklistItems(loaiHinh, nhomHang);
       const nextChecked = {};
       items.forEach((it) => {
-        nextChecked[it.id] = state.mode === 'sample' && nhomHang === 'WOOD_4407' && loaiHinh === 'E31' ? true : false;
+        nextChecked[it.id] = (state.mode === 'sample' && nhomHang === 'WOOD_4407' && loaiHinh === 'E31')
+          ? Boolean(it.defaultChecked)
+          : false;
       });
       state.checklistChecked = nextChecked;
 
@@ -1231,8 +1495,15 @@
 
     function proceedToStep2() {
       if (!isChecklistGatePassed()) return;
-      addAuditLog('Bộ phận XLCT', `Hoàn tất Checklist Gate-Keeping (${state.jobMeta.loaiHinh}) — Đủ 100% chứng từ khóa bước.`, 'Đạt Gate-Keeping', 'success');
+      addAuditLog('Bộ phận XLCT', `Đạt chuẩn đầu vào (${state.jobMeta.loaiHinh}) — Xác nhận bàn giao hồ sơ sang bộ phận TTHQ & chuyển Bước 2 (AI OCR).`, 'Đã bàn giao TTHQ', 'success');
+      showToast('Hồ sơ đạt chuẩn đầu vào! Đang chuyển sang Bước 2: AI Trích xuất & Đối chiếu.', 'success');
       switchTab(2);
+    }
+
+    function getNhomHangShortLabel(nhomHang) {
+      if (nhomHang === 'WOOD_4407') return 'Nhóm hàng Gỗ xẻ HS 4407';
+      if (nhomHang === 'TEXTILE') return 'Nhóm hàng Nguyên phụ liệu Dệt may';
+      return 'Nhóm hàng Máy móc Thiết bị';
     }
 
     function renderChecklist() {
@@ -1241,65 +1512,235 @@
       const mandatoryItems = items.filter((i) => i.mandatory);
       const checkedMandatory = mandatoryItems.filter((i) => !!state.checklistChecked[i.id]);
       const missingMandatory = mandatoryItems.length - checkedMandatory.length;
+      const missingWarnItems = items.filter((i) => !i.mandatory && !state.checklistChecked[i.id]);
       const gatePassed = missingMandatory === 0;
 
       document.getElementById('mandatoryCountText').textContent = `${checkedMandatory.length}/${mandatoryItems.length}`;
 
-      tbody.innerHTML = items.map((item, idx) => {
-        const isChecked = !!state.checklistChecked[item.id];
-        const levelBadge = item.mandatory
-          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-[#EF4444] border border-red-200"><i data-lucide="lock" class="w-3 h-3"></i> ${escapeHtml(item.levelLabel)}</span>`
-          : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-[#F59E0B] border border-amber-200"><i data-lucide="alert-circle" class="w-3 h-3"></i> ${escapeHtml(item.levelLabel)}</span>`;
+      const layer1Items = items.filter((i) => i.layer === 1);
+      const layer2Items = items.filter((i) => i.layer === 2);
 
-        const statusBadge = isChecked
-          ? `<span class="inline-flex items-center gap-1 text-xs font-semibold text-[#10B981]"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Đã tiếp nhận</span>`
+      const renderRow = (item, globalIdx) => {
+        const isChecked = !!state.checklistChecked[item.id];
+        const rowBg = isChecked
+          ? 'bg-white hover:bg-slate-50/80'
+          : (item.mandatory ? 'bg-red-50/50 hover:bg-red-50/75' : 'bg-amber-50/40 hover:bg-amber-50/70');
+
+        const levelBadge = item.mandatory
+          ? `<span class="inline-flex items-start gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-50 text-[#EF4444] border border-red-200 leading-snug"><i data-lucide="lock" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i><span>${escapeHtml(item.levelLabel)}</span></span>`
+          : `<span class="inline-flex items-start gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-300 leading-snug"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#F59E0B]"></i><span>${escapeHtml(item.levelLabel)}</span></span>`;
+
+        const statePill = isChecked
+          ? `<span class="mt-1 inline-flex items-center gap-0.5 text-[10px] font-bold text-[#10B981]">Hợp lệ ✓</span>`
           : (item.mandatory
-              ? `<span class="inline-flex items-center gap-1 text-xs font-semibold text-[#EF4444]"><i data-lucide="x-circle" class="w-4 h-4"></i> Thiếu chứng từ</span>`
-              : `<span class="inline-flex items-center gap-1 text-xs font-semibold text-[#F59E0B]"><i data-lucide="clock" class="w-4 h-4"></i> Chờ bổ sung</span>`);
+              ? `<span class="mt-1 inline-flex items-center gap-0.5 text-[10px] font-bold text-[#EF4444]">Chưa có</span>`
+              : `<span class="mt-1 inline-flex items-center gap-0.5 text-[10px] font-bold text-[#F59E0B]">Cho nợ</span>`);
+
+        const pointsHtml = (item.checkpoints || []).map((pt) => `
+          <li class="flex items-start gap-1.5 leading-relaxed">
+            <span class="w-1.5 h-1.5 rounded-full ${isChecked ? 'bg-[#10B981]' : (item.mandatory ? 'bg-[#EF4444]' : 'bg-[#F59E0B]')} shrink-0 mt-1.5"></span>
+            <span>${escapeHtml(pt)}</span>
+          </li>
+        `).join('');
 
         return `
-          <tr class="hover:bg-slate-50/80 transition-colors ${!isChecked && item.mandatory ? 'bg-red-50/30' : ''}">
-            <td class="py-3 px-4 text-center">
-              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')" class="w-4 h-4 rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8] cursor-pointer" aria-label="Chọn ${escapeHtml(item.name)}" />
+          <tr class="transition-colors align-top ${rowBg}">
+            <td class="py-3.5 px-3 text-center">
+              <div class="flex flex-col items-center">
+                <div class="flex items-center gap-2">
+                  <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')" class="w-4 h-4 rounded border-slate-300 text-[#1D4ED8] focus:ring-[#1D4ED8] cursor-pointer" aria-label="Chọn ${escapeHtml(item.name)}" />
+                  <span class="text-xs font-extrabold text-[#0F2A4A]">#${globalIdx + 1}</span>
+                </div>
+                ${statePill}
+              </div>
             </td>
-            <td class="py-3 px-4 text-center text-xs font-bold text-slate-500">${idx + 1}</td>
-            <td class="py-3 px-4">
-              <div class="font-semibold text-slate-900">${escapeHtml(item.name)}</div>
-              <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.ref)}</div>
+            <td class="py-3.5 px-3">
+              <div class="font-bold text-slate-900 leading-snug">${escapeHtml(item.name)}</div>
+              <div class="text-[11px] font-medium text-[#1D4ED8] mt-1">${escapeHtml(item.ref)}</div>
             </td>
-            <td class="py-3 px-4">${levelBadge}</td>
-            <td class="py-3 px-4">${statusBadge}</td>
+            <td class="py-3.5 px-3 text-slate-700 font-medium leading-snug">${escapeHtml(item.issuer)}</td>
+            <td class="py-3.5 px-3">
+              <span class="inline-block px-2 py-1 rounded bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 leading-snug">${escapeHtml(item.legalBasis)}</span>
+            </td>
+            <td class="py-3.5 px-3">${levelBadge}</td>
+            <td class="py-3.5 px-3 text-slate-700">
+              <ul class="space-y-1">${pointsHtml}</ul>
+            </td>
           </tr>
         `;
-      }).join('');
+      };
+
+      const layer1Header = `
+        <tr class="bg-blue-50/90 border-y border-blue-200">
+          <td colspan="6" class="py-2.5 px-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-extrabold text-[#0F2A4A] uppercase tracking-wide">
+                <span class="px-2 py-0.5 rounded bg-[#0F2A4A] text-white text-[10px]">LỚP 1</span>
+                <span>Checklist điều kiện theo Loại hình ${escapeHtml(state.jobMeta.loaiHinh)} (${layer1Items.length} mục đầu)</span>
+              </div>
+              <span class="text-[11px] font-semibold text-[#1D4ED8]">${layer1Items.filter((i) => state.checklistChecked[i.id]).length}/${layer1Items.length} đã tiếp nhận</span>
+            </div>
+          </td>
+        </tr>
+      `;
+
+      const layer2Header = `
+        <tr class="bg-indigo-50/80 border-y border-indigo-200">
+          <td colspan="6" class="py-2.5 px-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-extrabold text-[#0F2A4A] uppercase tracking-wide">
+                <span class="px-2 py-0.5 rounded bg-[#1D4ED8] text-white text-[10px]">LỚP 2</span>
+                <span>Checklist chuyên ngành theo ${escapeHtml(getNhomHangShortLabel(state.jobMeta.nhomHang))} (${layer2Items.length} mục sau)</span>
+              </div>
+              <span class="text-[11px] font-semibold text-[#1D4ED8]">${layer2Items.filter((i) => state.checklistChecked[i.id]).length}/${layer2Items.length} đã tiếp nhận</span>
+            </div>
+          </td>
+        </tr>
+      `;
+
+      tbody.innerHTML =
+        layer1Header +
+        layer1Items.map((item, i) => renderRow(item, i)).join('') +
+        layer2Header +
+        layer2Items.map((item, i) => renderRow(item, layer1Items.length + i)).join('');
 
       const statusBox = document.getElementById('gatekeepingStatusBox');
       const proceedBtn = document.getElementById('btnProceedStep2');
+      const bundleBtn = document.getElementById('btnBundleRequest');
 
       if (!gatePassed) {
-        const msg = state.jobMeta.loaiHinh === 'E31' && state.jobMeta.nhomHang === 'WOOD_4407'
-          ? `Chưa đủ chứng từ bắt buộc theo quy định hàng gỗ E31 - Không thể chuyển bước (còn thiếu ${missingMandatory}/${mandatoryItems.length} mục khóa bước).`
-          : `Chưa đủ chứng từ bắt buộc theo quy định loại hình ${state.jobMeta.loaiHinh} - Không thể chuyển bước (còn thiếu ${missingMandatory}/${mandatoryItems.length} mục khóa bước).`;
         statusBox.innerHTML = `
-          <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-lg bg-red-50 border border-red-200 text-[#EF4444] text-xs font-bold">
-            <i data-lucide="shield-alert" class="w-5 h-5 shrink-0"></i>
-            <span>${escapeHtml(msg)}</span>
+          <div class="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-[#EF4444] text-xs font-bold leading-relaxed">
+            <i data-lucide="shield-alert" class="w-5 h-5 shrink-0 mt-0.5"></i>
+            <div>
+              <span>CẢNH BÁO GATE-KEEPING: Hồ sơ đang thiếu chứng từ bắt buộc (${missingMandatory}/${mandatoryItems.length} mục khóa bước). Hệ thống tạm khóa quyền chuyển hồ sơ sang bộ phận Thủ tục Hải quan (TTHQ).</span>
+            </div>
           </div>
         `;
         proceedBtn.disabled = true;
-        proceedBtn.className = 'px-5 py-2.5 rounded-lg text-sm font-bold text-slate-400 bg-slate-200 flex items-center justify-center gap-2 transition-all shrink-0 cursor-not-allowed';
+        proceedBtn.className = 'px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-slate-400 bg-slate-200 flex items-center justify-center gap-2 transition-all shrink-0 cursor-not-allowed';
+        proceedBtn.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i><span>Chuyển sang bộ phận TTHQ</span>`;
+        bundleBtn.classList.remove('hidden');
       } else {
+        const warnNote = missingWarnItems.length > 0
+          ? ` (Lưu ý: còn ${missingWarnItems.length} chứng từ cảnh báo vàng cần bổ sung trước Bước 4).`
+          : '';
         statusBox.innerHTML = `
-          <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
-            <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0 text-[#10B981]"></i>
-            <span>Đã đủ 100% chứng từ bắt buộc (Khóa bước). Hồ sơ hợp lệ để chuyển sang Bước 2: AI Trích xuất &amp; Đối chiếu.</span>
+          <div class="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold leading-relaxed">
+            <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0 mt-0.5 text-[#10B981]"></i>
+            <span>ĐẠT CHUẨN ĐẦU VÀO: Đã đủ 100% chứng từ bắt buộc theo quy định loại hình ${escapeHtml(state.jobMeta.loaiHinh)} và ${escapeHtml(getNhomHangShortLabel(state.jobMeta.nhomHang))}.${escapeHtml(warnNote)}</span>
           </div>
         `;
         proceedBtn.disabled = false;
-        proceedBtn.className = 'px-5 py-2.5 rounded-lg text-sm font-bold text-white bg-[#10B981] hover:bg-emerald-600 flex items-center justify-center gap-2 transition-all shrink-0 shadow-sm cursor-pointer';
+        proceedBtn.className = 'px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#10B981] hover:bg-emerald-600 flex items-center justify-center gap-2 transition-all shrink-0 shadow-sm cursor-pointer';
+        proceedBtn.innerHTML = `<span>Chuyển sang bộ phận TTHQ</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+        if (missingWarnItems.length > 0) {
+          bundleBtn.classList.remove('hidden');
+        } else {
+          bundleBtn.classList.add('hidden');
+        }
       }
 
       refreshIcons();
+    }
+
+    function openMissingDocsModal() {
+      const items = getChecklistItems(state.jobMeta.loaiHinh, state.jobMeta.nhomHang);
+      const missingMandatory = items.filter((i) => i.mandatory && !state.checklistChecked[i.id]);
+      const missingWarn = items.filter((i) => !i.mandatory && !state.checklistChecked[i.id]);
+
+      const subject = `[ONP - U&I LOGISTICS] Yêu cầu bổ sung chứng từ trọn gói (1 lần) — Job ${state.jobMeta.jobNo}`;
+      document.getElementById('reqModalCustomer').textContent = state.jobMeta.customer;
+      document.getElementById('reqModalSubject').textContent = subject;
+
+      const summaryEl = document.getElementById('reqModalMissingSummary');
+      summaryEl.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-1 rounded-full bg-red-50 text-[#EF4444] border border-red-200 font-bold text-[11px]">Thiếu bắt buộc (Khóa bước): ${missingMandatory.length}</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-300 font-bold text-[11px]">Cảnh báo bổ sung trước Bước 4: ${missingWarn.length}</span>
+        </div>
+      `;
+
+      const lines = [];
+      lines.push(`Kính gửi Quý khách hàng: ${state.jobMeta.customer},`);
+      lines.push('');
+      lines.push(`Bộ phận Xử lý Chứng từ (XLCT) — U&I Logistics đã tiếp nhận và rà soát sơ bộ bộ hồ sơ đầu vào cho lô hàng:`);
+      lines.push(`- Mã Lô hàng (Job No): ${state.jobMeta.jobNo}`);
+      lines.push(`- Loại hình & Mặt hàng: ${LOAI_HINH_LABELS[state.jobMeta.loaiHinh] || state.jobMeta.loaiHinh} | ${state.jobMeta.hsLabel}`);
+      lines.push(`- Số Vận đơn (B/L No): ${state.masterData.blNo}`);
+      lines.push('');
+      lines.push('Để đảm bảo hồ sơ đạt chuẩn Gate-Keeping và bàn giao thông suốt sang bộ phận Thủ tục Hải quan (TTHQ) trong 01 lần bổ sung duy nhất, kính đề nghị Quý Công ty cung cấp các chứng từ còn thiếu sau:');
+      lines.push('');
+
+      if (missingMandatory.length > 0) {
+        lines.push('I. CHỨNG TỪ BẮT BUỘC (CẦN BỔ SUNG NGAY ĐỂ MỞ KHÓA BÀN GIAO TTHQ):');
+        missingMandatory.forEach((it, idx) => {
+          lines.push(`${idx + 1}. ${it.name} (${it.ref})`);
+          lines.push(`   - Bên phát hành: ${it.issuer}`);
+          lines.push(`   - Căn cứ pháp lý: ${it.legalBasis}`);
+          lines.push(`   - Điểm cần đối chiếu: ${it.checkpoints.join('; ')}.`);
+        });
+        lines.push('');
+      }
+
+      if (missingWarn.length > 0) {
+        lines.push('II. CHỨNG TỪ LƯU Ý (YÊU CẦU BỔ SUNG TRƯỚC THÔNG QUAN / BƯỚC 4):');
+        missingWarn.forEach((it, idx) => {
+          lines.push(`${idx + 1}. ${it.name} (${it.ref})`);
+          lines.push(`   - Bên phát hành: ${it.issuer}`);
+          lines.push(`   - Căn cứ pháp lý: ${it.legalBasis}`);
+          lines.push(`   - Lưu ý kiểm tra: ${it.checkpoints.join('; ')}.`);
+        });
+        lines.push('');
+      }
+
+      lines.push('Rất mong nhận được phản hồi và chứng từ bổ sung sớm từ Quý Công ty để U&I Logistics tiến hành khai báo kịp tiến độ.');
+      lines.push('Trân trọng,');
+      lines.push('Bộ phận Xử lý Chứng từ (XLCT) — ONP U&I Logistics');
+
+      document.getElementById('reqModalBody').value = lines.join('\n');
+
+      const modal = document.getElementById('missingDocsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    }
+
+    function closeMissingDocsModal() {
+      const modal = document.getElementById('missingDocsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyMissingDocsRequest() {
+      const textarea = document.getElementById('reqModalBody');
+      const text = textarea.value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Đã sao chép nội dung yêu cầu bổ sung trọn gói vào khay nhớ tạm!', 'success');
+        }).catch(() => {
+          textarea.select();
+          document.execCommand('copy');
+          showToast('Đã sao chép nội dung yêu cầu bổ sung trọn gói!', 'success');
+        });
+      } else {
+        textarea.select();
+        document.execCommand('copy');
+        showToast('Đã sao chép nội dung yêu cầu bổ sung trọn gói!', 'success');
+      }
+    }
+
+    function sendMissingDocsRequest() {
+      const items = getChecklistItems(state.jobMeta.loaiHinh, state.jobMeta.nhomHang);
+      const missingNames = items.filter((i) => !state.checklistChecked[i.id]).map((i) => i.name).join(', ');
+      addAuditLog(
+        'Bộ phận XLCT',
+        `Đã gửi thông báo yêu cầu bổ sung chứng từ trọn gói (1 lần) cho ${state.jobMeta.customer}: ${missingNames || 'Không có mục thiếu'}.`,
+        'Đã gửi yêu cầu',
+        'info'
+      );
+      closeMissingDocsModal();
+      showToast(`Đã gửi thông báo bổ sung trọn gói cho ${state.jobMeta.customer} và ghi nhận vào Audit Log!`, 'success');
     }
 
     // =========================================================================
