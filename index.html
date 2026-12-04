@@ -209,7 +209,14 @@
         </div>
 
         <!-- 4-Step Interactive Workflow Tab Bar -->
-        <div class="bg-white rounded-xl border border-[#E5E7EB] p-2 shadow-sm">
+        <div class="bg-white rounded-xl border border-[#E5E7EB] p-3 shadow-sm space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div class="flex items-center gap-2 text-xs font-extrabold text-[#0F2A4A] uppercase tracking-wide">
+              <i data-lucide="sparkles" class="w-4 h-4 text-[#1D4ED8]"></i>
+              <span>Quy trình Kiểm tra 4 Bước bằng AI (Bấm chọn trực tiếp từng bước)</span>
+            </div>
+            <span class="text-[11px] font-medium text-slate-500">Bước 1: Checklist 2 lớp • Bước 2: AI OCR • Bước 3: Đối chiếu chéo • Bước 4: Phối hợp XLCT–TTHQ–OPS</span>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2" role="tablist">
             <button type="button" id="tabBtn-1" onclick="switchTab(1)" role="tab" class="tab-btn flex items-center gap-3 p-3 rounded-lg border text-left transition-all">
               <span id="tabNum-1" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0">1</span>
@@ -1414,13 +1421,11 @@
 
     function switchTab(tabNum) {
       if (tabNum > 1 && !isChecklistGatePassed()) {
-        showToast('Chưa đủ chứng từ bắt buộc (Khóa bước) ở Bước 1 — Vui lòng hoàn tất Checklist trước.', 'error');
-        state.activeTab = 1;
-        renderTabs();
-        return;
+        showToast('Lưu ý: Bước 1 đang thiếu chứng từ bắt buộc (Mục 6), nhưng bạn vẫn có thể xem trước & test AI ở Bước ' + tabNum + '.', 'warning');
       }
       state.activeTab = tabNum;
       renderTabs();
+      if (tabNum === 2) renderOcrFileList();
       if (tabNum === 3) renderCrossCheck();
       if (tabNum === 4) {
         renderDepartmentCards();
@@ -1436,18 +1441,17 @@
         const btn = document.getElementById(`tabBtn-${i}`);
         const num = document.getElementById(`tabNum-${i}`);
         const isActive = state.activeTab === i;
-        const isLocked = i > 1 && !gatePassed;
 
         panel.classList.toggle('hidden', !isActive);
 
         if (isActive) {
-          btn.className = 'tab-btn flex items-center gap-3 p-3 rounded-lg border-2 border-[#1D4ED8] bg-blue-50/70 text-[#0F2A4A] text-left transition-all shadow-sm';
+          btn.className = 'tab-btn flex items-center gap-3 p-3 rounded-lg border-2 border-[#1D4ED8] bg-blue-50/70 text-[#0F2A4A] text-left transition-all shadow-sm cursor-pointer';
           num.className = 'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 bg-[#1D4ED8] text-white';
-        } else if (isLocked) {
-          btn.className = 'tab-btn flex items-center gap-3 p-3 rounded-lg border border-[#E5E7EB] bg-slate-50 text-slate-400 text-left transition-all cursor-not-allowed opacity-75';
-          num.className = 'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 bg-slate-200 text-slate-500';
+        } else if (i === 1 && !gatePassed) {
+          btn.className = 'tab-btn flex items-center gap-3 p-3 rounded-lg border border-red-300 bg-red-50/40 hover:bg-red-50 text-[#0F2A4A] text-left transition-all cursor-pointer';
+          num.className = 'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 bg-[#EF4444] text-white';
         } else {
-          btn.className = 'tab-btn flex items-center gap-3 p-3 rounded-lg border border-[#E5E7EB] bg-white hover:bg-slate-50 text-slate-700 text-left transition-all';
+          btn.className = 'tab-btn flex items-center gap-3 p-3 rounded-lg border border-[#E5E7EB] bg-white hover:bg-blue-50/40 hover:border-blue-300 text-slate-700 text-left transition-all cursor-pointer';
           num.className = 'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 bg-[#0F2A4A] text-white';
         }
       }
@@ -1633,7 +1637,7 @@
         `;
         proceedBtn.disabled = false;
         proceedBtn.className = 'px-5 py-2.5 rounded-lg text-xs sm:text-sm font-bold text-white bg-[#10B981] hover:bg-emerald-600 flex items-center justify-center gap-2 transition-all shrink-0 shadow-sm cursor-pointer';
-        proceedBtn.innerHTML = `<span>Chuyển sang bộ phận TTHQ</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+        proceedBtn.innerHTML = `<span>Chuyển sang bộ phận TTHQ &amp; Bước 2 (AI OCR)</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
         if (missingWarnItems.length > 0) {
           bundleBtn.classList.remove('hidden');
         } else {
