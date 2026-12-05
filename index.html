@@ -31,17 +31,17 @@
 
       <div class="px-3 py-4 space-y-1">
         <div class="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Phân hệ Kiểm soát & Khai báo</div>
-        <button onclick="switchSidebarView('workflow')" id="navWorkflow" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-semibold flex items-center gap-2.5 nav-active transition">
+        <button type="button" onclick="switchSidebarView('workflow')" id="navWorkflow" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-semibold flex items-center gap-2.5 nav-active transition">
           <span>⚡</span> Quy trình Xử lý Lô hàng (4 Bước)
         </button>
-        <button onclick="switchSidebarView('jobs')" id="navJobs" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-semibold flex items-center justify-between hover:bg-slate-800/80 transition">
+        <button type="button" onclick="switchSidebarView('jobs')" id="navJobs" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-semibold flex items-center justify-between hover:bg-slate-800/80 transition">
           <span class="flex items-center gap-2.5"><span>📁</span> Danh sách Lô hàng (Jobs)</span>
           <span id="sidebarJobCount" class="bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded-full">0</span>
         </button>
-        <button onclick="switchSidebarView('library')" id="navLibrary" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-semibold flex items-center gap-2.5 hover:bg-slate-800/80 transition">
+        <button type="button" onclick="switchSidebarView('library')" id="navLibrary" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-semibold flex items-center gap-2.5 hover:bg-slate-800/80 transition">
           <span>📋</span> Thư viện Checklist 2 Lớp
         </button>
-        <button onclick="switchSidebarView('audit')" id="navAudit" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-semibold flex items-center justify-between hover:bg-slate-800/80 transition">
+        <button type="button" onclick="switchSidebarView('audit')" id="navAudit" class="w-full text-left px-3 py-2.5 rounded-lg text-xs font-semibold flex items-center justify-between hover:bg-slate-800/80 transition">
           <span class="flex items-center gap-2.5"><span>🕒</span> Nhật ký Hệ thống (Audit Log)</span>
           <span id="sidebarAuditCount" class="bg-slate-700 text-slate-200 text-[10px] px-2 py-0.5 rounded-full">0</span>
         </button>
@@ -80,28 +80,26 @@
               <option value="">-- Chưa có lô hàng nào --</option>
             </select>
           </div>
-          <button onclick="openNewJobModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg shadow transition flex items-center gap-1.5">
+          <button type="button" onclick="openNewJobModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg shadow transition flex items-center gap-1.5">
             <span>+ Tạo Lô hàng Mới</span>
           </button>
         </div>
       </div>
     </header>
 
-    <!-- =================================================================== -->
-    <!-- VIEW 1: MAIN 4-STEP WORKFLOW                                        -->
-    <!-- =================================================================== -->
+    <!-- VIEW 1: MAIN 4-STEP WORKFLOW -->
     <main id="viewWorkflow" class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 space-y-5">
 
-      <!-- EMPTY INITIAL STATE (NO HARDCODED SHIPMENTS!) -->
+      <!-- EMPTY INITIAL STATE (ZERO PRE-LOADED DATA) -->
       <div id="emptySystemState" class="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-10 text-center max-w-2xl mx-auto my-8 space-y-4 shadow-sm">
         <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 font-bold text-2xl flex items-center justify-center mx-auto border border-blue-200">📄</div>
         <h2 class="text-lg sm:text-xl font-bold text-slate-900">Hệ thống chưa có lô hàng nào — Đang chờ tiếp nhận chứng từ</h2>
         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          Hệ thống <strong>không tạo sẵn số liệu giả</strong> (KGS, CBM, số kiện, trị giá...). Để bắt đầu quy trình kiểm tra 4 bước, vui lòng tạo lô hàng mới và tải bộ chứng từ thực tế của doanh nghiệp lên để AI quét trích xuất Master Data.
+          Hệ thống <strong>không tạo sẵn số liệu giả</strong> (KGS, CBM, số kiện, trị giá...). Để bắt đầu quy trình kiểm tra 4 bước, vui lòng tạo lô hàng mới và tải bộ chứng từ thực tế của doanh nghiệp lên để AI quét trích xuất Master Data &amp; Đối chiếu chéo.
         </p>
         <div class="pt-2">
-          <button onclick="openNewJobModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-6 py-3 rounded-xl shadow-md transition">
-            + Tạo Lô hàng Mới & Tải Chứng từ Ngay
+          <button type="button" onclick="openNewJobModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-6 py-3 rounded-xl shadow-md transition">
+            + Tạo Lô hàng Mới &amp; Tải Chứng từ Ngay
           </button>
         </div>
       </div>
@@ -111,29 +109,29 @@
 
         <!-- 4-STEP HORIZONTAL STEPPER -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <button id="stepBtn1" onclick="selectTab(1)" class="bg-white border-2 rounded-xl p-3 text-left flex items-center justify-between transition step-active">
+          <button type="button" id="stepBtn1" onclick="selectTab(1)" class="bg-white border-2 rounded-xl p-3 text-left flex items-center justify-between transition step-active">
             <div class="flex items-center gap-2.5">
               <span class="w-7 h-7 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0">1</span>
               <div>
                 <div class="text-[11px] text-slate-500 font-semibold">BƯỚC 1 • MỤC 3.3.1</div>
-                <div class="text-xs sm:text-sm font-bold text-slate-900">Master Data & AI Quét OCR</div>
+                <div class="text-xs sm:text-sm font-bold text-slate-900">AI Quét OCR &amp; Đối chiếu chéo</div>
               </div>
             </div>
             <span id="badgeStep1" class="text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-semibold">Chờ quét</span>
           </button>
 
-          <button id="stepBtn2" onclick="selectTab(2)" class="bg-white border-2 border-slate-200 rounded-xl p-3 text-left flex items-center justify-between transition step-locked">
+          <button type="button" id="stepBtn2" onclick="selectTab(2)" class="bg-white border-2 border-slate-200 rounded-xl p-3 text-left flex items-center justify-between transition step-locked">
             <div class="flex items-center gap-2.5">
               <span id="numStep2" class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">2</span>
               <div>
                 <div class="text-[11px] text-slate-500 font-semibold">BƯỚC 2 • MỤC 3.3.2</div>
-                <div class="text-xs sm:text-sm font-bold text-slate-900">Sửa tay & Checklist 2 Lớp</div>
+                <div class="text-xs sm:text-sm font-bold text-slate-900">Sửa tay &amp; Checklist 2 Lớp</div>
               </div>
             </div>
             <span id="badgeStep2" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-semibold">Đang khóa</span>
           </button>
 
-          <button id="stepBtn3" onclick="selectTab(3)" class="bg-white border-2 border-slate-200 rounded-xl p-3 text-left flex items-center justify-between transition step-locked">
+          <button type="button" id="stepBtn3" onclick="selectTab(3)" class="bg-white border-2 border-slate-200 rounded-xl p-3 text-left flex items-center justify-between transition step-locked">
             <div class="flex items-center gap-2.5">
               <span id="numStep3" class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">3</span>
               <div>
@@ -144,7 +142,7 @@
             <span id="badgeStep3" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-semibold">Đang khóa</span>
           </button>
 
-          <button id="stepBtn4" onclick="selectTab(4)" class="bg-white border-2 border-slate-200 rounded-xl p-3 text-left flex items-center justify-between transition step-locked">
+          <button type="button" id="stepBtn4" onclick="selectTab(4)" class="bg-white border-2 border-slate-200 rounded-xl p-3 text-left flex items-center justify-between transition step-locked">
             <div class="flex items-center gap-2.5">
               <span id="numStep4" class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">4</span>
               <div>
@@ -157,31 +155,30 @@
         </div>
 
         <!-- =============================================================== -->
-        <!-- STEP 1: DOCUMENT UPLOAD + MASTER DATA + 5-FILE CROSS-CHECK      -->
+        <!-- STEP 1: DOCUMENT UPLOAD + MASTER DATA + AI CROSS-CHECK REPORT   -->
         <!-- =============================================================== -->
         <section id="panel1" class="space-y-5">
-          <!-- DARK HEADER CARD -->
           <div class="bg-[#0f1e36] text-white rounded-xl p-5 flex flex-wrap items-center justify-between gap-4 shadow">
             <div>
-              <h2 class="text-sm sm:text-base font-bold uppercase tracking-wide">BƯỚC 1: TIẾP NHẬN CHỨNG TỪ, TRÍCH XUẤT MASTER DATA & AI ĐỐI CHIẾU CHÉO (MỤC 3.3.1)</h2>
-              <p class="text-xs text-slate-300 mt-1">Tải lên bộ chứng từ thực tế của lô hàng — AI đọc nội dung từ chính các tệp tải lên để điền vào Bảng Master Data (tuyệt đối không tự bịa số liệu).</p>
+              <h2 class="text-sm sm:text-base font-bold uppercase tracking-wide">BƯỚC 1: TIẾP NHẬN CHỨNG TỪ, TRÍCH XUẤT MASTER DATA &amp; AI ĐỐI CHIẾU CHÉO (MỤC 3.3.1)</h2>
+              <p class="text-xs text-slate-300 mt-1">Tải lên bộ chứng từ thực tế của lô hàng — AI đọc nội dung từ chính các tệp tải lên, trích xuất Master Data và xuất Báo cáo đối chiếu chéo.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
               <label class="cursor-pointer bg-slate-700 hover:bg-slate-600 border border-slate-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition">
                 ↑ Tải lên bộ chứng từ mới
                 <input type="file" multiple class="hidden" onchange="handleFilesUploaded(event)" />
               </label>
-              <button onclick="runRealOcrScan()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-4 py-2 rounded-lg shadow transition">
-                ⚡ Chạy AI Quét OCR & Đối chiếu Chéo
+              <button type="button" onclick="runRealOcrScan()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-4 py-2 rounded-lg shadow transition">
+                ⚡ Chạy AI Quét OCR &amp; Đối chiếu Chéo
               </button>
             </div>
           </div>
 
-          <!-- DROPZONE & UPLOADED FILES -->
+          <!-- UPLOADED FILES -->
           <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-4 shadow-sm">
             <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
               <div class="text-xs text-slate-600">
-                <strong>Hồ sơ đầu vào:</strong> Chọn file PDF, TXT, CSV, XML hoặc ảnh scan chứng từ (SC/PO, Invoice, Packing List, B/L, EDO, C/O...).
+                <strong>Hồ sơ đầu vào:</strong> Chọn file PDF, TXT, CSV, XML hoặc ảnh scan chứng từ (SC/PO, Invoice, Packing List, B/L, EDO, Phytosanitary, Bảng kê gỗ...).
               </div>
               <span id="docCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">0 tệp chứng từ đã nạp</span>
             </div>
@@ -189,7 +186,7 @@
             <div id="uploadedDocsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
           </div>
 
-          <!-- MASTER DATA TABLE (POPULATED ONLY AFTER REAL SCAN) -->
+          <!-- MASTER DATA TABLE & 5-FILE CROSS-CHECK -->
           <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
             <div class="bg-[#0f1e36] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -201,14 +198,21 @@
 
             <div id="masterDataPreviewGrid" class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
 
-            <!-- 5-FILE CROSS-CHECK COMPARISON TABLE -->
             <div class="border-t border-slate-200 p-5 bg-slate-50/60">
               <h4 class="text-xs font-bold uppercase text-slate-700 mb-3">BẢNG SỐ LIỆU ĐỐI CHIẾU CHÉO 5 FILE (SC/PO ↔ INVOICE ↔ PKL ↔ B/L GỐC ↔ EDO)</h4>
               <div id="fiveFileGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
             </div>
           </div>
 
-          <!-- STEP 1 FOOTER -->
+          <!-- KẾT QUẢ 1: BÁO CÁO AI ĐỐI CHIẾU CHÉO NGAY TẠI BƯỚC 1 -->
+          <div id="step1CrossCheckBox" class="hidden bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+            <div class="bg-indigo-950 text-white px-5 py-3 flex items-center justify-between">
+              <h3 class="text-xs sm:text-sm font-bold uppercase">📊 KẾT QUẢ AI ĐỐI CHIẾU CHÉO &amp; PHÁT HIỆN SAI LỆCH CHỨNG TỪ</h3>
+              <span class="text-xs bg-indigo-800 px-2.5 py-0.5 rounded font-semibold">Báo cáo tự động Mục 3.3.1</span>
+            </div>
+            <div id="step1CrossCheckList" class="p-4 space-y-2.5 text-xs"></div>
+          </div>
+
           <div id="step1Footer" class="p-4 rounded-xl border bg-white flex flex-wrap items-center justify-between gap-3 shadow-sm"></div>
         </section>
 
@@ -218,10 +222,10 @@
         <section id="panel2" class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-6 hidden">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">Bước 2 (Mục 3.3.2): Kiểm tra Master Data, Nhập tay bổ sung & Checklist 2 Lớp</h2>
-              <p class="text-xs sm:text-sm text-slate-500">Bước 1 quét được bao nhiêu sẽ chuyển nguyên sang đây. Các ô viền đỏ là thông tin còn thiếu — hãy <strong>nhập tay bổ sung/chỉnh sửa</strong>, sau đó bấm <strong>Confirm</strong> để tự động đổ dữ liệu sang Bước 3 & Bước 4.</p>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Bước 2 (Mục 3.3.2): Kiểm tra Master Data, Nhập tay bổ sung &amp; Checklist 2 Lớp</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Bước 1 quét được bao nhiêu sẽ chuyển nguyên sang đây. Nếu thiếu hoặc sai thông tin, bạn có thể <strong>nhập tay để sửa trực tiếp</strong>, sau đó bấm <strong>Confirm</strong> để tự động chuyển dữ liệu sang các bước còn lại.</p>
             </div>
-            <button onclick="toggleMissingEmailBox()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm transition">
+            <button type="button" onclick="toggleMissingEmailBox()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm transition">
               ✉ Tạo Email yêu cầu KH bổ sung 1 lần
             </button>
           </div>
@@ -229,7 +233,7 @@
           <!-- EDITABLE MASTER DATA FORM -->
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">A. Bảng Master Data (Cho phép nhập tay bổ sung & sửa trực tiếp)</h3>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">A. Bảng Master Data (Nhập tay bổ sung &amp; Sửa trực tiếp)</h3>
               <span id="scanFillStat" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800"></span>
             </div>
 
@@ -253,12 +257,12 @@
                 <input type="text" id="edHs" oninput="onManualFieldEdit('hsCode', this.value)" placeholder="VD: 4407.97.90" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-mono" />
               </div>
               <div>
-                <label class="block font-semibold text-slate-600 mb-1">4. Incoterms & Cảng đến (POD) *</label>
+                <label class="block font-semibold text-slate-600 mb-1">4. Incoterms &amp; Cảng đến (POD) *</label>
                 <input type="text" id="edIncoPod" oninput="onManualFieldEdit('incoPod', this.value)" placeholder="VD: CIF Cát Lái, HCM" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
               </div>
 
               <div class="sm:col-span-2">
-                <label class="block font-semibold text-slate-600 mb-1">5. Tên Mặt hàng (Thương mại & Khoa học) *</label>
+                <label class="block font-semibold text-slate-600 mb-1">5. Tên Mặt hàng (Thương mại &amp; Khoa học) *</label>
                 <input type="text" id="edGoods" oninput="onManualFieldEdit('goodsName', this.value)" placeholder="Nhập tên hàng hóa..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
               </div>
               <div>
@@ -271,12 +275,12 @@
               </div>
 
               <div>
-                <label class="block font-semibold text-slate-600 mb-1">8. Số kiện & Thể tích / SL *</label>
+                <label class="block font-semibold text-slate-600 mb-1">8. Số kiện &amp; Thể tích / SL *</label>
                 <input type="text" id="edQty" oninput="onManualFieldEdit('qtyText', this.value)" placeholder="VD: 29 Bundles / 86,678 CBM" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
               </div>
               <div>
                 <label class="block font-semibold text-slate-600 mb-1">9. Trọng lượng Gross Weight *</label>
-                <input type="text" id="edGross" oninput="onManualFieldEdit('grossWeight', this.value)" placeholder="VD: 45.200 KGS" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+                <input type="text" id="edGross" oninput="onManualFieldEdit('grossWeight', this.value)" placeholder="VD: 45.911 KGS" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
               </div>
               <div>
                 <label class="block font-semibold text-slate-600 mb-1">10. Trọng lượng Net Weight *</label>
@@ -289,10 +293,10 @@
 
               <div>
                 <label class="block font-semibold text-slate-600 mb-1">12. Xuất xứ / Cảng đi (POL)</label>
-                <input type="text" id="edPol" oninput="onManualFieldEdit('pol', this.value)" placeholder="VD: US / Ningbo, China" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+                <input type="text" id="edPol" oninput="onManualFieldEdit('pol', this.value)" placeholder="VD: US / Norfolk, VA" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
               </div>
               <div>
-                <label class="block font-semibold text-slate-600 mb-1">13. Số Container & Số Seal</label>
+                <label class="block font-semibold text-slate-600 mb-1">13. Số Container &amp; Số Seal</label>
                 <input type="text" id="edContSeal" oninput="onManualFieldEdit('contSeal', this.value)" placeholder="VD: 2x40HC / TXGU4101105" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
               </div>
               <div>
@@ -306,15 +310,15 @@
             </div>
           </div>
 
-          <!-- AI CROSS-CHECK ALERTS -->
+          <!-- AI CROSS-CHECK MATRIX -->
           <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">B. Ma trận Đối chiếu chéo & Cảnh báo ngoại lệ</h3>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">B. Ma trận Đối chiếu chéo &amp; Xác nhận cảnh báo AI</h3>
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
               <table class="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
                   <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 text-xs uppercase">
                     <th class="py-2 px-3 font-semibold w-1/4">Chỉ tiêu kiểm tra</th>
-                    <th class="py-2 px-3 font-semibold">Kết quả quét & Đối chiếu</th>
+                    <th class="py-2 px-3 font-semibold">Kết quả quét &amp; Đối chiếu</th>
                     <th class="py-2 px-3 font-semibold text-center w-32">Trạng thái</th>
                     <th class="py-2 px-3 font-semibold text-right w-40">Xác nhận XLCT</th>
                   </tr>
@@ -324,9 +328,9 @@
             </div>
           </div>
 
-          <!-- 2-LAYER CHECKLIST -->
+          <!-- KẾT QUẢ 2: CHECKLIST 2 LỚP -->
           <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">C. Checklist Chứng từ 2 Lớp (Bắt buộc đủ 100% trước khi Confirm)</h3>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">C. Kết quả Checklist Chứng từ 2 Lớp (Bắt buộc đủ 100% — Thiếu chứng từ khóa bước tiếp theo)</h3>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div class="border border-slate-200 rounded-xl overflow-hidden">
                 <div class="bg-[#0f1e36] text-white px-4 py-2 flex items-center justify-between text-xs font-bold">
@@ -350,7 +354,7 @@
           <div id="missingEmailBox" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-amber-900 uppercase">Email yêu cầu Khách hàng bổ sung chứng từ / thông tin còn thiếu:</span>
-              <button onclick="document.getElementById('missingEmailBox').classList.add('hidden')" class="text-xs text-slate-500 hover:text-slate-800">✕ Đóng</button>
+              <button type="button" onclick="document.getElementById('missingEmailBox').classList.add('hidden')" class="text-xs text-slate-500 hover:text-slate-800">✕ Đóng</button>
             </div>
             <textarea id="missingEmailText" rows="5" class="w-full text-xs font-mono bg-white border border-amber-200 rounded-lg p-3"></textarea>
           </div>
@@ -360,22 +364,22 @@
         </section>
 
         <!-- =============================================================== -->
-        <!-- STEP 3: CENTRAL REPOSITORY & VERSION CONTROL (AUTO-SYNCED)      -->
+        <!-- STEP 3: CENTRAL REPOSITORY & VERSION CONTROL (KẾT QUẢ 3)        -->
         <!-- =============================================================== -->
         <section id="panel3" class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-5 hidden">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">Bước 3 (Mục 3.3.3A): Bộ Chứng từ Trung tâm (Tự động đồng bộ từ Bước 2)</h2>
-              <p class="text-xs sm:text-sm text-slate-500">Toàn bộ dữ liệu chuẩn đã xác nhận ở Bước 2 được tự động kết chuyển vào từng chứng từ chuẩn hóa trên hệ thống.</p>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Bước 3 (Mục 3.3.3A): Bộ Chứng từ Trung tâm Thống nhất trên Hệ thống ONP</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Toàn bộ dữ liệu chuẩn đã Confirm ở Bước 2 được tự động đồng bộ vào từng tệp chứng từ chuẩn hóa. Bạn có thể tải từng file hoặc tải trọn bộ về để lên tờ khai.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="openVersionModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-sm transition">
+              <button type="button" onclick="openVersionModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow-sm transition">
                 ↻ Cập nhật bản sửa đổi (V2)
               </button>
-              <button onclick="downloadAllZip()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm transition">
+              <button type="button" onclick="downloadAllZip()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm transition">
                 ⬇ Tải trọn bộ Chứng từ (.ZIP)
               </button>
-              <button onclick="selectTab(4)" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm transition">
+              <button type="button" onclick="selectTab(4)" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow-sm transition">
                 Sang Bước 4: Lên Tờ khai ECUS5 →
               </button>
             </div>
@@ -389,9 +393,9 @@
                 <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 text-xs uppercase">
                   <th class="py-2.5 px-3 font-semibold w-20">Mã CT</th>
                   <th class="py-2.5 px-3 font-semibold">Tên tệp chuẩn hóa trên ONP</th>
-                  <th class="py-2.5 px-3 font-semibold">Dữ liệu đã đồng bộ từ Bước 2 & File gốc</th>
+                  <th class="py-2.5 px-3 font-semibold">Dữ liệu đã đồng bộ từ Bước 2 &amp; File gốc</th>
                   <th class="py-2.5 px-3 font-semibold text-center w-28">Phiên bản</th>
-                  <th class="py-2.5 px-3 font-semibold text-right w-40">Thao tác</th>
+                  <th class="py-2.5 px-3 font-semibold text-right w-40">Tải tệp xuống</th>
                 </tr>
               </thead>
               <tbody id="centralRepoBody" class="divide-y divide-slate-200"></tbody>
@@ -405,10 +409,10 @@
         <section id="panel4" class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-5 hidden">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">Bước 4 (Mục 3.3.3B): Dữ liệu Lên Tờ khai VNACCS / ECUS5 (.XML)</h2>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Bước 4 (Mục 3.3.3B): Kết xuất Dữ liệu Lên Tờ khai VNACCS / ECUS5 (.XML)</h2>
               <p class="text-xs sm:text-sm text-slate-500">Phiếu chỉ tiêu khai báo hải quan được kết chuyển tự động 100% từ dữ liệu đã Confirm tại Bước 2 — sẵn sàng xuất file XML nạp thẳng vào ECUS5.</p>
             </div>
-            <button onclick="downloadEcusXml()" class="bg-[#0f1e36] hover:bg-slate-800 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-lg shadow transition">
+            <button type="button" onclick="downloadEcusXml()" class="bg-[#0f1e36] hover:bg-slate-800 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-lg shadow transition">
               ⚡ Xuất file Import ECUS5 (.XML)
             </button>
           </div>
@@ -430,25 +434,21 @@
       </div>
     </main>
 
-    <!-- =================================================================== -->
-    <!-- VIEW 2: JOBS LIST                                                   -->
-    <!-- =================================================================== -->
+    <!-- VIEW 2: JOBS LIST -->
     <section id="viewJobs" class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 hidden">
       <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-base font-bold text-slate-900">Danh sách Lô hàng đã khởi tạo trong phiên làm việc</h2>
-          <button onclick="openNewJobModal()" class="bg-blue-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg">+ Tạo Lô hàng Mới</button>
+          <button type="button" onclick="openNewJobModal()" class="bg-blue-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg">+ Tạo Lô hàng Mới</button>
         </div>
         <div id="jobsListContainer" class="text-xs sm:text-sm text-slate-600"></div>
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- VIEW 3: CHECKLIST LIBRARY                                           -->
-    <!-- =================================================================== -->
+    <!-- VIEW 3: CHECKLIST LIBRARY -->
     <section id="viewLibrary" class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 hidden">
       <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
-        <h2 class="text-base font-bold text-slate-900">Thư viện Checklist Kiểm soát Đầu vào 2 Lớp (Chuẩn U&I Logistics)</h2>
+        <h2 class="text-base font-bold text-slate-900">Thư viện Checklist Kiểm soát Đầu vào 2 Lớp (Chuẩn U&amp;I Logistics)</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
             <h3 class="font-bold text-slate-900 mb-2">LỚP 1: Kiểm soát theo Loại hình Nhập khẩu</h3>
@@ -462,17 +462,15 @@
           <div class="border border-slate-200 rounded-xl p-4 bg-teal-50/50">
             <h3 class="font-bold text-teal-900 mb-2">LỚP 2: Kiểm soát chuyên ngành theo Mã HS</h3>
             <ul class="space-y-1.5 text-slate-700 list-disc pl-4">
-              <li><strong>Chương 44 (Gỗ & sản phẩm gỗ):</strong> Phytosanitary nước XK, Bảng kê gỗ Mẫu số 01 (NĐ 102/2020 & 120/2024), Đăng ký KDTV nhập khẩu.</li>
-              <li><strong>Máy móc / Thiết bị điện tử:</strong> Kiểm tra chất lượng nhà nước, Hiệu suất năng lượng, Giấy phép nhập khẩu chuyên ngành (nếu thuộc danh mục).</li>
+              <li><strong>Chương 44 (Gỗ &amp; sản phẩm gỗ - HS 4407):</strong> Phytosanitary Certificate nước XK (USDA), Bảng kê gỗ Mẫu số 01 (NĐ 102/2020 &amp; 120/2024), Giấy đăng ký/Kết quả KDTV nhập khẩu.</li>
+              <li><strong>Máy móc / Thiết bị điện tử (HS 84/85):</strong> Kiểm tra chất lượng nhà nước, Hiệu suất năng lượng, Giấy phép nhập khẩu chuyên ngành (nếu thuộc danh mục).</li>
             </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- VIEW 4: AUDIT LOG                                                   -->
-    <!-- =================================================================== -->
+    <!-- VIEW 4: AUDIT LOG -->
     <section id="viewAudit" class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 hidden">
       <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
         <h2 class="text-base font-bold text-slate-900">Nhật ký Kiểm soát Hệ thống (Audit Log)</h2>
@@ -490,7 +488,7 @@
           <h3 class="text-sm sm:text-base font-bold">+ TẠO LÔ HÀNG MỚI (TRỐNG DỮ LIỆU)</h3>
           <p class="text-xs text-slate-300">Khởi tạo mã Job No — dữ liệu chỉ xuất hiện sau khi bạn tải chứng từ lên và quét OCR</p>
         </div>
-        <button onclick="closeNewJobModal()" class="text-slate-300 hover:text-white text-lg font-bold">✕</button>
+        <button type="button" onclick="closeNewJobModal()" class="text-slate-300 hover:text-white text-lg font-bold">✕</button>
       </div>
 
       <form onsubmit="createBlankJob(event)" class="p-5 space-y-4 text-xs">
@@ -505,7 +503,7 @@
         </div>
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
           <button type="button" onclick="closeNewJobModal()" class="px-4 py-2 rounded-lg border border-slate-300 font-semibold">Hủy</button>
-          <button type="submit" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold shadow">Khởi tạo & Vào Bước 1 →</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold shadow">Khởi tạo &amp; Vào Bước 1 →</button>
         </div>
       </form>
     </div>
@@ -516,7 +514,7 @@
     <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full overflow-hidden">
       <div class="bg-[#0f1e36] text-white px-5 py-3 flex items-center justify-between">
         <h3 id="pvTitle" class="text-sm font-bold">Chi tiết chứng từ</h3>
-        <button onclick="document.getElementById('previewModal').classList.add('hidden'); document.getElementById('previewModal').classList.remove('flex');" class="text-slate-300 hover:text-white font-bold">✕</button>
+        <button type="button" onclick="closePreviewModal()" class="text-slate-300 hover:text-white font-bold">✕</button>
       </div>
       <div class="p-5">
         <pre id="pvContent" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs font-mono whitespace-pre-wrap text-slate-800 max-h-[60vh] overflow-y-auto"></pre>
@@ -529,7 +527,7 @@
     <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <h3 class="text-sm font-bold text-slate-900">Cập nhật phiên bản chứng từ sửa đổi (Version Control)</h3>
-        <button onclick="closeVersionModal()" class="text-slate-500 hover:text-slate-800 font-bold">✕</button>
+        <button type="button" onclick="closeVersionModal()" class="text-slate-500 hover:text-slate-800 font-bold">✕</button>
       </div>
       <div class="space-y-3 text-xs">
         <div>
@@ -545,8 +543,8 @@
           <input type="file" id="vcNewFile" class="w-full border border-slate-300 rounded-lg p-2 bg-slate-50" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button onclick="closeVersionModal()" class="px-3.5 py-2 rounded-lg border border-slate-300 font-semibold">Đóng</button>
-          <button onclick="applyVersionUpdate()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold">Khóa bản cũ & Lưu V2</button>
+          <button type="button" onclick="closeVersionModal()" class="px-3.5 py-2 rounded-lg border border-slate-300 font-semibold">Đóng</button>
+          <button type="button" onclick="applyVersionUpdate()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold">Khóa bản cũ &amp; Lưu V2</button>
         </div>
       </div>
     </div>
@@ -558,7 +556,7 @@
     }
 
     // =========================================================================
-    // 1. EMPTY INITIAL STORE (ZERO PRE-LOADED SHIPMENTS OR FAKE NUMBERS!)
+    // 1. EMPTY INITIAL STORE (ZERO HARDCODED SHIPMENTS OR FAKE NUMBERS)
     // =========================================================================
     const jobsData = {};
     let currentJobId = "";
@@ -570,17 +568,17 @@
       document.getElementById("sidebarAuditCount").textContent = auditLogs.length;
       const list = document.getElementById("auditLogList");
       if (list) {
-        list.innerHTML = auditLogs.map(a => `
-          <div class="py-2.5 flex items-start justify-between gap-4">
-            <div><strong class="text-slate-900">${a.action}:</strong> <span class="text-slate-600">${a.detail}</span></div>
-            <span class="text-slate-400 font-mono shrink-0">${a.time}</span>
-          </div>
-        `).join("");
+        list.innerHTML = auditLogs.map(a =>
+          '<div class="py-2.5 flex items-start justify-between gap-4">' +
+            '<div><strong class="text-slate-900">' + a.action + ':</strong> <span class="text-slate-600">' + a.detail + '</span></div>' +
+            '<span class="text-slate-400 font-mono shrink-0">' + a.time + '</span>' +
+          '</div>'
+        ).join("");
       }
     }
 
     // =========================================================================
-    // 2. REAL DOCUMENT PARSER (PDF.JS + TEXT READER — NO FABRICATED NUMBERS)
+    // 2. REAL DOCUMENT PARSER (PDF.JS + TEXT READER)
     // =========================================================================
     async function extractTextFromUploadedFile(file) {
       const name = file.name.toLowerCase();
@@ -596,8 +594,7 @@
           for (let p = 1; p <= maxPages; p++) {
             const page = await pdf.getPage(p);
             const content = await page.getTextContent();
-            fullText += content.items.map(i => i.str).join(" ") + "
-";
+            fullText += content.items.map(i => i.str).join(" ") + "\n";
           }
           return fullText;
         } catch (err) {
@@ -617,10 +614,10 @@
 
       if (!combinedText || !combinedText.trim()) return parsed;
 
-      const hsMatch = combinedText.match(/(\d{4}\.\d{2}\.\d{2}|\d{8})/);
+      const hsMatch = combinedText.match(/\b(\d{4}\.\d{2}\.\d{2}|\d{8})\b/);
       if (hsMatch) parsed.hsCode = hsMatch[1];
 
-      const typeMatch = combinedText.match(/(A11|E31|A12|E21)/);
+      const typeMatch = combinedText.match(/\b(A11|E31|A12|E21)\b/);
       if (typeMatch) parsed.importType = typeMatch[1];
 
       const invMatch = combinedText.match(/(?:invoice\s*(?:no|number|#)?[\s:.-]+)([A-Z0-9\/-]{3,20})/i);
@@ -640,29 +637,25 @@
 
       const valMatch = combinedText.match(/(?:total\s*(?:amount|value)?|cif|fob|usd|\$)[\s:.-]*([\d.,]+\s*(?:usd|eur)?)/i);
       if (valMatch && /\d/.test(valMatch[1])) {
-        parsed.totalValue = valMatch[1].toUpperCase().includes("USD") ? valMatch[1].trim() : `${valMatch[1].trim()} USD`;
+        parsed.totalValue = valMatch[1].toUpperCase().includes("USD") ? valMatch[1].trim() : valMatch[1].trim() + " USD";
       }
 
-      const incoMatch = combinedText.match(/(CIF|FOB|CNF|CFR|EXW|DDP|DAP)(?:\s+([A-Za-z\s,]{3,25}))?/i);
+      const incoMatch = combinedText.match(/\b(CIF|FOB|CNF|CFR|EXW|DDP|DAP)\b(?:\s+([A-Za-z\s,]{3,25}))?/i);
       if (incoMatch) parsed.incoPod = incoMatch[0].trim();
 
       const impMatch = combinedText.match(/(?:consignee|importer|buyer)[\s:.-]+([A-Z0-9\s.,&-]{5,60})/i);
-      if (impMatch) parsed.customer = impMatch[1].split(/
-|address|tax|mst/i)[0].trim();
+      if (impMatch) parsed.customer = impMatch[1].split(/\r?\n|address|tax|mst/i)[0].trim();
 
       const selMatch = combinedText.match(/(?:seller|exporter)[\s:.-]+([A-Z0-9\s.,&-]{5,60})/i);
-      if (selMatch) parsed.sellerInv = selMatch[1].split(/
-|address/i)[0].trim();
+      if (selMatch) parsed.sellerInv = selMatch[1].split(/\r?\n|address/i)[0].trim();
 
       const shpMatch = combinedText.match(/(?:shipper)[\s:.-]+([A-Z0-9\s.,&-]{5,60})/i);
-      if (shpMatch) parsed.shipperBl = shpMatch[1].split(/
-|address/i)[0].trim();
+      if (shpMatch) parsed.shipperBl = shpMatch[1].split(/\r?\n|address/i)[0].trim();
 
       const descMatch = combinedText.match(/(?:description\s*of\s*goods|commodity|goods)[\s:.-]+([A-Za-z0-9\s(),.-]{4,60})/i);
-      if (descMatch) parsed.goodsName = descMatch[1].split(/
-|hs\s*code|quantity/i)[0].trim();
+      if (descMatch) parsed.goodsName = descMatch[1].split(/\r?\n|hs\s*code|quantity/i)[0].trim();
 
-      const contMatch = combinedText.match(/([A-Z]{4}\d{7})/);
+      const contMatch = combinedText.match(/\b([A-Z]{4}\d{7})\b/);
       if (contMatch) parsed.contSeal = contMatch[1];
 
       return parsed;
@@ -677,6 +670,7 @@
       if (f.includes("bl") || f.includes("bill") || f.includes("vandon")) return { code: "BL", typeLabel: "Vận đơn đường biển" };
       if (f.includes("co") || f.includes("xuatxu")) return { code: "CO", typeLabel: "Chứng nhận xuất xứ (C/O)" };
       if (f.includes("phyto") || f.includes("kiemdich")) return { code: "PHYTO", typeLabel: "Kiểm dịch thực vật" };
+      if (f.includes("bangke") || f.includes("bkgnk")) return { code: "BKGNK", typeLabel: "Bảng kê gỗ nhập khẩu Mẫu 01" };
       return { code: "DOC", typeLabel: "Chứng từ doanh nghiệp nộp" };
     }
 
@@ -685,7 +679,8 @@
     // =========================================================================
     function switchSidebarView(view) {
       ["workflow", "jobs", "library", "audit"].forEach(v => {
-        document.getElementById("view" + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle("hidden", v !== view);
+        const panel = document.getElementById("view" + v.charAt(0).toUpperCase() + v.slice(1));
+        if (panel) panel.classList.toggle("hidden", v !== view);
         const nav = document.getElementById("nav" + v.charAt(0).toUpperCase() + v.slice(1));
         if (nav) nav.classList.toggle("nav-active", v === view);
       });
@@ -696,35 +691,34 @@
       const list = Object.values(jobsData);
       const box = document.getElementById("jobsListContainer");
       if (list.length === 0) {
-        box.innerHTML = `<p class="text-slate-500">Chưa có lô hàng nào được tạo. Hãy bấm <strong>+ Tạo Lô hàng Mới</strong> để bắt đầu.</p>`;
+        box.innerHTML = '<p class="text-slate-500">Chưa có lô hàng nào được tạo. Hãy bấm <strong>+ Tạo Lô hàng Mới</strong> để bắt đầu.</p>';
         return;
       }
-      box.innerHTML = `
-        <table class="w-full text-left border-collapse border border-slate-200">
-          <thead>
-            <tr class="bg-slate-100 border-b border-slate-200 text-xs uppercase">
-              <th class="py-2 px-3">Job No</th>
-              <th class="py-2 px-3">Khách hàng</th>
-              <th class="py-2 px-3">Loại hình / HS</th>
-              <th class="py-2 px-3">Số tệp đã tải</th>
-              <th class="py-2 px-3 text-right">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-200">
-            ${list.map(j => `
-              <tr>
-                <td class="py-2 px-3 font-mono font-bold text-blue-700">${j.jobNo}</td>
-                <td class="py-2 px-3">${j.customer || "(Chưa có)"}</td>
-                <td class="py-2 px-3">${j.importType || "—"} / ${j.hsCode || "—"}</td>
-                <td class="py-2 px-3">${j.documents.filter(d => d.status === "active").length} tệp</td>
-                <td class="py-2 px-3 text-right">
-                  <button onclick="switchJob('${j.jobNo}'); switchSidebarView('workflow');" class="bg-blue-600 text-white text-xs px-3 py-1 rounded font-semibold">Mở xử lý</button>
-                </td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      `;
+      box.innerHTML =
+        '<table class="w-full text-left border-collapse border border-slate-200">' +
+          '<thead>' +
+            '<tr class="bg-slate-100 border-b border-slate-200 text-xs uppercase">' +
+              '<th class="py-2 px-3">Job No</th>' +
+              '<th class="py-2 px-3">Khách hàng</th>' +
+              '<th class="py-2 px-3">Loại hình / HS</th>' +
+              '<th class="py-2 px-3">Số tệp đã tải</th>' +
+              '<th class="py-2 px-3 text-right">Thao tác</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody class="divide-y divide-slate-200">' +
+            list.map(j =>
+              '<tr>' +
+                '<td class="py-2 px-3 font-mono font-bold text-blue-700">' + j.jobNo + '</td>' +
+                '<td class="py-2 px-3">' + (j.customer || "(Chưa có)") + '</td>' +
+                '<td class="py-2 px-3">' + (j.importType || "—") + ' / ' + (j.hsCode || "—") + '</td>' +
+                '<td class="py-2 px-3">' + j.documents.filter(d => d.status === "active").length + ' tệp</td>' +
+                '<td class="py-2 px-3 text-right">' +
+                  '<button type="button" onclick="switchJob(\'' + j.jobNo + '\'); switchSidebarView(\'workflow\');" class="bg-blue-600 text-white text-xs px-3 py-1 rounded font-semibold">Mở xử lý</button>' +
+                '</td>' +
+              '</tr>'
+            ).join("") +
+          '</tbody>' +
+        '</table>';
     }
 
     function renderJobSelector() {
@@ -732,11 +726,13 @@
       document.getElementById("sidebarJobCount").textContent = list.length;
       const sel = document.getElementById("jobSelector");
       if (list.length === 0) {
-        sel.innerHTML = `<option value="">-- Chưa có lô hàng nào --</option>`;
+        sel.innerHTML = '<option value="">-- Chưa có lô hàng nào --</option>';
         return;
       }
       sel.innerHTML = list.map(j =>
-        `<option value="${j.jobNo}" ${j.jobNo === currentJobId ? "selected" : ""}>${j.jobNo} ${j.customer ? "— " + j.customer : "(Đang xử lý)"}</option>`
+        '<option value="' + j.jobNo + '" ' + (j.jobNo === currentJobId ? "selected" : "") + '>' +
+          j.jobNo + ' ' + (j.customer ? "— " + j.customer : "(Đang xử lý)") +
+        '</option>'
       ).join("");
     }
 
@@ -831,46 +827,44 @@
         return;
       }
       if ((step === 3 || step === 4) && !job.step2Confirmed) {
-        alert("🔒 Bạn cần hoàn thiện dữ liệu và bấm nút 'Confirm & Đồng bộ dữ liệu sang Bước 3 & 4' tại Bước 2 trước!");
+        alert("🔒 Bạn cần hoàn thiện dữ liệu, đủ Checklist 2 lớp và bấm nút 'Confirm & Đồng bộ dữ liệu sang Bước 3 & 4' tại Bước 2 trước!");
         return;
       }
       job.activeTab = step;
       [1, 2, 3, 4].forEach(n => {
-        document.getElementById(`panel${n}`).classList.toggle("hidden", n !== step);
-        document.getElementById(`stepBtn${n}`).classList.toggle("step-active", n === step);
+        document.getElementById("panel" + n).classList.toggle("hidden", n !== step);
+        document.getElementById("stepBtn" + n).classList.toggle("step-active", n === step);
       });
     }
 
     // =========================================================================
-    // 4. STEP 1: UPLOAD & REAL OCR SCAN -> POPULATE MASTER DATA
+    // 4. STEP 1: UPLOAD & REAL OCR SCAN -> POPULATE MASTER DATA & AI REPORT
     // =========================================================================
     function renderStep1(job) {
       const activeDocs = job.documents.filter(d => d.status === "active");
-      document.getElementById("docCountBadge").textContent = `${activeDocs.length} tệp chứng từ đã nạp`;
+      document.getElementById("docCountBadge").textContent = activeDocs.length + " tệp chứng từ đã nạp";
 
       const grid = document.getElementById("uploadedDocsGrid");
       if (activeDocs.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full border border-slate-200 bg-slate-50 rounded-xl p-6 text-center text-slate-500 text-xs">
-            Chưa có tệp chứng từ nào được tải lên cho lô <strong>${job.jobNo}</strong>. Bấm <strong>"↑ Tải lên bộ chứng từ mới"</strong> ở trên để nạp hồ sơ.
-          </div>
-        `;
+        grid.innerHTML =
+          '<div class="col-span-full border border-slate-200 bg-slate-50 rounded-xl p-6 text-center text-slate-500 text-xs">' +
+            'Chưa có tệp chứng từ nào được tải lên cho lô <strong>' + job.jobNo + '</strong>. Bấm <strong>"↑ Tải lên bộ chứng từ mới"</strong> ở trên để nạp hồ sơ.' +
+          '</div>';
       } else {
-        grid.innerHTML = activeDocs.map((d, i) => `
-          <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-xs">
-            <div class="flex items-center justify-between gap-1 mb-1.5">
-              <span class="text-xs font-bold text-slate-900 truncate" title="${d.origName}">${i + 1}. ${d.origName}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${job.ocrScanned ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">
-                ${job.ocrScanned ? "✓ Đã quét OCR" : "Chờ quét"}
-              </span>
-            </div>
-            <div class="text-[11px] font-semibold text-blue-700 mb-1">[${d.code}] ${d.typeLabel}</div>
-            <p class="text-[11px] text-slate-500 line-clamp-2">${d.extractedNote}</p>
-          </div>
-        `).join("");
+        grid.innerHTML = activeDocs.map((d, i) =>
+          '<div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-xs">' +
+            '<div class="flex items-center justify-between gap-1 mb-1.5">' +
+              '<span class="text-xs font-bold text-slate-900 truncate" title="' + d.origName + '">' + (i + 1) + '. ' + d.origName + '</span>' +
+              '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ' + (job.ocrScanned ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800") + '">' +
+                (job.ocrScanned ? "✓ Đã quét OCR" : "Chờ quét") +
+              '</span>' +
+            '</div>' +
+            '<div class="text-[11px] font-semibold text-blue-700 mb-1">[' + d.code + '] ' + d.typeLabel + '</div>' +
+            '<p class="text-[11px] text-slate-500 line-clamp-2">' + d.extractedNote + '</p>' +
+          '</div>'
+        ).join("");
       }
 
-      // Master Data Grid (Strictly reflects real extracted values, NEVER fake numbers)
       const badge = document.getElementById("masterScanBadge");
       if (!job.ocrScanned) {
         badge.className = "text-xs px-2.5 py-1 rounded bg-slate-800 text-amber-300 font-semibold";
@@ -891,14 +885,14 @@
         { label: "Số Cont & Seal", val: job.contSeal }
       ];
 
-      document.getElementById("masterDataPreviewGrid").innerHTML = masterFields.map(f => `
-        <div class="border border-slate-200 rounded-lg p-2.5 bg-slate-50">
-          <div class="text-[11px] font-semibold text-slate-500">${f.label}</div>
-          <div class="font-bold mt-1 ${f.val ? "text-slate-900" : "text-slate-400 italic"}">
-            ${f.val || (job.ocrScanned ? "(Chưa đọc được — Nhập tay ở Bước 2)" : "(Chờ tải chứng từ & quét OCR)")}
-          </div>
-        </div>
-      `).join("");
+      document.getElementById("masterDataPreviewGrid").innerHTML = masterFields.map(f =>
+        '<div class="border border-slate-200 rounded-lg p-2.5 bg-slate-50">' +
+          '<div class="text-[11px] font-semibold text-slate-500">' + f.label + '</div>' +
+          '<div class="font-bold mt-1 ' + (f.val ? "text-slate-900" : "text-slate-400 italic") + '">' +
+            (f.val || (job.ocrScanned ? "(Chưa đọc được — Nhập tay ở Bước 2)" : "(Chờ tải chứng từ & quét OCR)")) +
+          '</div>' +
+        '</div>'
+      ).join("");
 
       const crossFields = [
         { label: "SỐ LƯỢNG / SỐ KIỆN / CBM", val: job.qtyText },
@@ -907,31 +901,41 @@
         { label: "TRỊ GIÁ THANH TOÁN", val: job.totalValue }
       ];
 
-      document.getElementById("fiveFileGrid").innerHTML = crossFields.map(f => `
-        <div class="border border-slate-200 rounded-lg p-2.5 bg-white">
-          <div class="text-[10px] font-bold text-slate-500 uppercase">${f.label}</div>
-          <div class="font-bold text-sm mt-1 ${f.val ? "text-blue-700" : "text-slate-400 italic"}">
-            ${f.val || "—"}
-          </div>
-        </div>
-      `).join("");
+      document.getElementById("fiveFileGrid").innerHTML = crossFields.map(f =>
+        '<div class="border border-slate-200 rounded-lg p-2.5 bg-white">' +
+          '<div class="text-[10px] font-bold text-slate-500 uppercase">' + f.label + '</div>' +
+          '<div class="font-bold text-sm mt-1 ' + (f.val ? "text-blue-700" : "text-slate-400 italic") + '">' +
+            (f.val || "—") +
+          '</div>' +
+        '</div>'
+      ).join("");
+
+      const ccBox = document.getElementById("step1CrossCheckBox");
+      const ccList = document.getElementById("step1CrossCheckList");
+      if (job.ocrScanned && job.aiChecks.length > 0) {
+        ccBox.classList.remove("hidden");
+        ccList.innerHTML = job.aiChecks.map(c =>
+          '<div class="p-3 rounded-lg border ' + (c.severity === "ok" ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-amber-50 border-amber-300 text-amber-900") + '">' +
+            '<strong>' + (c.severity === "ok" ? "✓ ĐÃ KHỚP: " : "⚠ CẢNH BÁO SAI LỆCH / THIẾU DỮ LIỆU: ") + c.field + '</strong> — ' + c.detail +
+          '</div>'
+        ).join("");
+      } else {
+        ccBox.classList.add("hidden");
+      }
 
       const footer = document.getElementById("step1Footer");
       if (activeDocs.length === 0) {
-        footer.innerHTML = `
-          <div class="text-xs sm:text-sm text-slate-600">Chưa có chứng từ. Vui lòng tải ít nhất 1 tệp chứng từ lên để quét Master Data.</div>
-          <button disabled class="bg-slate-300 text-slate-500 text-xs font-bold px-4 py-2 rounded-lg cursor-not-allowed">🔒 Chờ tải chứng từ</button>
-        `;
+        footer.innerHTML =
+          '<div class="text-xs sm:text-sm text-slate-600">Chưa có chứng từ. Vui lòng tải ít nhất 1 tệp chứng từ lên để quét Master Data.</div>' +
+          '<button type="button" disabled class="bg-slate-300 text-slate-500 text-xs font-bold px-4 py-2 rounded-lg cursor-not-allowed">🔒 Chờ tải chứng từ</button>';
       } else if (!job.ocrScanned) {
-        footer.innerHTML = `
-          <div class="text-xs sm:text-sm text-slate-800">Đã nạp <strong>${activeDocs.length} tệp chứng từ</strong>. Bấm quét AI OCR để trích xuất Master Data.</div>
-          <button onclick="runRealOcrScan()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-5 py-2 rounded-lg shadow">⚡ Chạy AI Quét OCR & Đối chiếu Chéo</button>
-        `;
+        footer.innerHTML =
+          '<div class="text-xs sm:text-sm text-slate-800">Đã nạp <strong>' + activeDocs.length + ' tệp chứng từ</strong>. Bấm quét AI OCR để trích xuất Master Data &amp; Đối chiếu chéo.</div>' +
+          '<button type="button" onclick="runRealOcrScan()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-5 py-2 rounded-lg shadow">⚡ Chạy AI Quét OCR &amp; Đối chiếu Chéo</button>';
       } else {
-        footer.innerHTML = `
-          <div class="text-xs sm:text-sm text-emerald-900">✓ Đã hoàn tất quét OCR từ <strong>${activeDocs.length} tệp</strong>. Chuyển sang Bước 2 để rà soát, nhập tay các ô còn thiếu và kiểm tra Checklist 2 lớp.</div>
-          <button onclick="selectTab(2)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-5 py-2 rounded-lg shadow">Tiếp tục sang Bước 2 →</button>
-        `;
+        footer.innerHTML =
+          '<div class="text-xs sm:text-sm text-emerald-900">✓ Đã hoàn tất quét OCR &amp; đối chiếu chéo từ <strong>' + activeDocs.length + ' tệp</strong>. Chuyển sang Bước 2 để rà soát, nhập tay các ô còn thiếu và kiểm tra Checklist 2 lớp.</div>' +
+          '<button type="button" onclick="selectTab(2)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-5 py-2 rounded-lg shadow">Tiếp tục sang Bước 2 →</button>';
       }
     }
 
@@ -953,7 +957,7 @@
       });
       job.ocrScanned = false;
       job.step2Confirmed = false;
-      logAudit("Tải chứng từ", `Đã tải ${files.length} tệp lên lô ${job.jobNo}`);
+      logAudit("Tải chứng từ", "Đã tải " + files.length + " tệp lên lô " + job.jobNo);
       renderStep1(job);
       updateStepperBadges(job);
     }
@@ -970,11 +974,10 @@
       for (const doc of activeDocs) {
         if (doc.fileObj) {
           const txt = await extractTextFromUploadedFile(doc.fileObj);
-          combinedText += "
-" + txt;
+          combinedText += "\n" + txt;
           doc.extractedNote = txt.trim()
-            ? `Đã đọc được ${txt.trim().length} ký tự từ tệp gốc`
-            : `Tệp ảnh/scan không có lớp text — cần nhập tay bổ sung tại Bước 2`;
+            ? "Đã đọc được " + txt.trim().length + " ký tự từ tệp gốc"
+            : "Tệp ảnh/scan không có lớp text — cần nhập tay bổ sung tại Bước 2";
         }
       }
 
@@ -987,7 +990,7 @@
 
       buildDynamicAiChecksAndChecklist(job);
       job.ocrScanned = true;
-      logAudit("Quét AI OCR", `Hoàn tất trích xuất dữ liệu từ ${activeDocs.length} tệp của lô ${job.jobNo}`);
+      logAudit("Quét AI OCR", "Hoàn tất trích xuất dữ liệu từ " + activeDocs.length + " tệp của lô " + job.jobNo);
       updateHeaderBanner(job);
       renderStep1(job);
       renderStep2(job);
@@ -1011,7 +1014,7 @@
         checks.push({
           id: "chk_missing",
           field: "Chỉ tiêu AI chưa đọc được từ tệp tải lên",
-          detail: `Thiếu ${missingFields.length} chỉ tiêu (${missingFields.join(", ")}) do tệp scan ảnh hoặc thiếu chứng từ. Vui lòng nhập tay bổ sung ở Bảng A phía trên.`,
+          detail: "Thiếu " + missingFields.length + " chỉ tiêu (" + missingFields.join(", ") + ") do tệp scan ảnh hoặc thiếu chứng từ. Vui lòng nhập tay bổ sung ở Bảng A tại Bước 2.",
           severity: "warning",
           confirmed: false
         });
@@ -1029,7 +1032,7 @@
         checks.push({
           id: "chk_party",
           field: "Pháp nhân (Seller Invoice vs Shipper B/L)",
-          detail: `Seller là '${job.sellerInv}' khác Shipper trên B/L là '${job.shipperBl}'.`,
+          detail: "Seller là '" + job.sellerInv + "' khác Shipper trên B/L là '" + job.shipperBl + "' (Giao dịch 3 bên — kiểm tra hợp đồng).",
           severity: "danger",
           confirmed: false
         });
@@ -1048,11 +1051,11 @@
       const hsPrefix = (job.hsCode || "").replace(/\./g, "").substring(0, 2);
       job.checklist2 = hsPrefix === "44"
         ? [
-            { id: "l2_1", name: "Chứng thư kiểm dịch thực vật (Phytosanitary)", desc: "Bắt buộc cho mặt hàng gỗ chương 44", checked: codes.includes("PHYTO") },
-            { id: "l2_2", name: "Bảng kê gỗ nhập khẩu Mẫu số 01", desc: "Theo NĐ 102/2020 & 120/2024", checked: false }
+            { id: "l2_1", name: "Chứng thư kiểm dịch thực vật nước XK (Phytosanitary Certificate)", desc: "Bắt buộc cho mặt hàng gỗ chương 44", checked: codes.includes("PHYTO") },
+            { id: "l2_2", name: "Bảng kê gỗ nhập khẩu Mẫu số 01", desc: "Theo NĐ 102/2020 & 120/2024", checked: codes.includes("BKGNK") }
           ]
         : [
-            { id: "l2_1", name: `Kiểm tra chính sách mặt hàng theo Mã HS ${job.hsCode || "(Chưa nhập HS)"}`, desc: "Xác nhận điều kiện quản lý chuyên ngành trước khi lên tờ khai", checked: false }
+            { id: "l2_1", name: "Kiểm tra chính sách mặt hàng theo Mã HS " + (job.hsCode || "(Chưa nhập HS)"), desc: "Xác nhận điều kiện quản lý chuyên ngành trước khi lên tờ khai", checked: false }
           ];
     }
 
@@ -1081,31 +1084,31 @@
         }
       });
 
-      document.getElementById("scanFillStat").textContent = `Đã có ${filledCount}/${map.length} chỉ tiêu (Ô viền đỏ: nhập tay bổ sung)`;
+      document.getElementById("scanFillStat").textContent = "Đã có " + filledCount + "/" + map.length + " chỉ tiêu (Ô viền đỏ: nhập tay bổ sung)";
       document.getElementById("clTypeLabel").textContent = job.importType || "Chưa chọn";
       document.getElementById("clHsLabel").textContent = job.hsCode || "Chưa nhập";
 
       document.getElementById("aiMatrixBody").innerHTML = job.aiChecks.map(c => {
         const badge = c.severity === "ok"
-          ? `<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">✓ Đạt</span>`
-          : `<span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">⚠ Cần lưu ý</span>`;
+          ? '<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">✓ Đạt</span>'
+          : '<span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">⚠ Cần lưu ý</span>';
         const btn = c.confirmed
-          ? `<span class="text-xs text-emerald-700 font-semibold">✓ Đã xác nhận</span>`
-          : `<button onclick="confirmStep2Check('${c.id}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1 rounded-lg">Xác nhận</button>`;
-        return `
-          <tr class="${c.confirmed ? "bg-white" : "bg-amber-50/50"}">
-            <td class="py-2.5 px-3 font-semibold text-slate-800">${c.field}</td>
-            <td class="py-2.5 px-3 text-xs text-slate-700">${c.detail}</td>
-            <td class="py-2.5 px-3 text-center">${badge}</td>
-            <td class="py-2.5 px-3 text-right">${btn}</td>
-          </tr>
-        `;
+          ? '<span class="text-xs text-emerald-700 font-semibold">✓ Đã xác nhận</span>'
+          : '<button type="button" onclick="confirmStep2Check(\'' + c.id + '\')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1 rounded-lg">Xác nhận</button>';
+        return (
+          '<tr class="' + (c.confirmed ? "bg-white" : "bg-amber-50/50") + '">' +
+            '<td class="py-2.5 px-3 font-semibold text-slate-800">' + c.field + '</td>' +
+            '<td class="py-2.5 px-3 text-xs text-slate-700">' + c.detail + '</td>' +
+            '<td class="py-2.5 px-3 text-center">' + badge + '</td>' +
+            '<td class="py-2.5 px-3 text-right">' + btn + '</td>' +
+          '</tr>'
+        );
       }).join("");
 
       const d1 = job.checklist1.filter(i => i.checked).length;
       const d2 = job.checklist2.filter(i => i.checked).length;
-      document.getElementById("cl1Stat").textContent = `${d1}/${job.checklist1.length} Đủ`;
-      document.getElementById("cl2Stat").textContent = `${d2}/${job.checklist2.length} Đủ`;
+      document.getElementById("cl1Stat").textContent = d1 + "/" + job.checklist1.length + " Đủ";
+      document.getElementById("cl2Stat").textContent = d2 + "/" + job.checklist2.length + " Đủ";
       document.getElementById("cl1Body").innerHTML = job.checklist1.map(i => renderClRow(i, 1)).join("");
       document.getElementById("cl2Body").innerHTML = job.checklist2.map(i => renderClRow(i, 2)).join("");
 
@@ -1146,41 +1149,39 @@
       if (requiredInputsMissing || missingCl.length > 0 || unconfirmedAi.length > 0) {
         job.step2Confirmed = false;
         footer.className = "p-4 rounded-xl border-2 border-amber-400 bg-amber-50 flex flex-wrap items-center justify-between gap-3";
-        footer.innerHTML = `
-          <div class="text-xs sm:text-sm text-amber-900">
-            <strong>⚠ Chưa thể Confirm chuyển sang Bước 3 & 4:</strong> Vui lòng điền đủ các trường bắt buộc (*), xác nhận cảnh báo và tích đủ Checklist 2 lớp.
-          </div>
-          <button disabled class="bg-slate-300 text-slate-500 text-xs sm:text-sm font-bold px-4 py-2 rounded-lg cursor-not-allowed">
-            🔒 Confirm & Đồng bộ dữ liệu sang Bước 3 & 4
-          </button>
-        `;
+        footer.innerHTML =
+          '<div class="text-xs sm:text-sm text-amber-900">' +
+            '<strong>🔒 KHÓA CHUYỂN BƯỚC (Thiếu chứng từ / thông tin bắt buộc):</strong> Vui lòng điền đủ các trường (*), xác nhận cảnh báo AI và tích đủ 100% Checklist 2 lớp để mở khóa.' +
+          '</div>' +
+          '<button type="button" disabled class="bg-slate-300 text-slate-500 text-xs sm:text-sm font-bold px-4 py-2 rounded-lg cursor-not-allowed">' +
+            '🔒 Confirm &amp; Đồng bộ dữ liệu sang Bước 3 &amp; 4' +
+          '</button>';
       } else {
         footer.className = "p-4 rounded-xl border-2 border-emerald-400 bg-emerald-50 flex flex-wrap items-center justify-between gap-3";
-        footer.innerHTML = `
-          <div class="text-xs sm:text-sm text-emerald-900">
-            <strong>✓ Dữ liệu & Checklist đã đạt 100%:</strong> Bấm Confirm để tự động đổ toàn bộ dữ liệu sang <strong>Bộ Chứng từ Trung tâm (Bước 3)</strong> & <strong>Tờ khai ECUS5 (Bước 4)</strong>.
-          </div>
-          <button onclick="confirmStep2AndSyncAll()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-lg shadow transition">
-            ✓ Confirm & Đồng bộ dữ liệu sang Bước 3 & 4 →
-          </button>
-        `;
+        footer.innerHTML =
+          '<div class="text-xs sm:text-sm text-emerald-900">' +
+            '<strong>✓ Dữ liệu &amp; Checklist 2 lớp đã đạt 100%:</strong> Bấm Confirm để tự động chuyển toàn bộ dữ liệu sang <strong>Bộ Chứng từ Trung tâm (Bước 3)</strong> &amp; <strong>Tờ khai ECUS5 (Bước 4)</strong>.' +
+          '</div>' +
+          '<button type="button" onclick="confirmStep2AndSyncAll()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-lg shadow transition">' +
+            '✓ Confirm &amp; Đồng bộ dữ liệu sang Bước 3 &amp; 4 →' +
+          '</button>';
       }
       updateStepperBadges(job);
     }
 
     function renderClRow(item, layer) {
-      return `
-        <label class="flex items-start gap-3 p-2.5 rounded-lg hover:bg-slate-50 cursor-pointer">
-          <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleCl(${layer}, '${item.id}')" class="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600" />
-          <div class="flex-1">
-            <div class="text-xs sm:text-sm font-semibold ${item.checked ? "text-slate-800" : "text-rose-700"}">${item.name}</div>
-            <div class="text-xs text-slate-500">${item.desc}</div>
-          </div>
-          <span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded ${item.checked ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">
-            ${item.checked ? "✓ Đã có" : "Thiếu"}
-          </span>
-        </label>
-      `;
+      return (
+        '<label class="flex items-start gap-3 p-2.5 rounded-lg hover:bg-slate-50 cursor-pointer">' +
+          '<input type="checkbox" ' + (item.checked ? "checked" : "") + ' onchange="toggleCl(' + layer + ', \'' + item.id + '\')" class="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600" />' +
+          '<div class="flex-1">' +
+            '<div class="text-xs sm:text-sm font-semibold ' + (item.checked ? "text-slate-800" : "text-rose-700") + '">' + item.name + '</div>' +
+            '<div class="text-xs text-slate-500">' + item.desc + '</div>' +
+          '</div>' +
+          '<span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded ' + (item.checked ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800") + '">' +
+            (item.checked ? "✓ Đã có" : "Thiếu") +
+          '</span>' +
+        '</label>'
+      );
     }
 
     function toggleCl(layer, id) {
@@ -1207,10 +1208,10 @@
       job.step2Confirmed = true;
 
       job.documents.forEach(doc => {
-        doc.extractedNote = `Đã đồng bộ từ Bước 2 | KH: ${job.customer} | HS: ${job.hsCode} | B/L: ${job.blNo} | SL: ${job.qtyText} | GW: ${job.grossWeight} | Trị giá: ${job.totalValue}`;
+        doc.extractedNote = "Đã đồng bộ từ Bước 2 | KH: " + job.customer + " | HS: " + job.hsCode + " | B/L: " + job.blNo + " | SL: " + job.qtyText + " | GW: " + job.grossWeight + " | Trị giá: " + job.totalValue;
       });
 
-      logAudit("Confirm Bước 2", `Đồng bộ dữ liệu chuẩn lô ${job.jobNo} sang Bộ Chứng từ Trung tâm & ECUS5`);
+      logAudit("Confirm Bước 2", "Đồng bộ dữ liệu chuẩn lô " + job.jobNo + " sang Bộ Chứng từ Trung tâm & ECUS5");
       updateStepperBadges(job);
       renderStep3(job);
       renderStep4(job);
@@ -1225,17 +1226,12 @@
       box.classList.remove("hidden");
 
       const lines = missing.length
-        ? missing.map((m, i) => `  ${i + 1}. ${m.name} (${m.desc})`).join("
-")
+        ? missing.map((m, i) => "  " + (i + 1) + ". " + m.name + " (" + m.desc + ")").join("\n")
         : "  (Đã đủ danh mục chứng từ)";
-      area.value = `Kính gửi Quý khách hàng ${job.customer || "Quý Công ty"},
-
-Để hoàn tất hồ sơ mở tờ khai hải quan cho lô hàng ${job.goodsName || job.jobNo} (B/L: ${job.blNo || "Đang cập nhật"}), kính đề nghị Quý khách hàng bổ sung:
-
-${lines}
-
-Trân trọng,
-Bộ phận Chứng từ - U&I Logistics.`;
+      area.value =
+        "Kính gửi Quý khách hàng " + (job.customer || "Quý Công ty") + ",\n\n" +
+        "Để hoàn tất hồ sơ mở tờ khai hải quan cho lô hàng " + (job.goodsName || job.jobNo) + " (B/L: " + (job.blNo || "Đang cập nhật") + "), kính đề nghị Quý khách hàng bổ sung trong 1 lần:\n\n" +
+        lines + "\n\nTrân trọng,\nBộ phận Chứng từ - U&I Logistics.";
     }
 
     // =========================================================================
@@ -1245,62 +1241,62 @@ Bộ phận Chứng từ - U&I Logistics.`;
       const banner = document.getElementById("versionAlertBanner");
       if (job.versionAlert) {
         banner.classList.remove("hidden");
-        banner.innerHTML = `<span><strong>🔔 VERSION CONTROL:</strong> ${job.versionAlert}</span><span class="font-semibold text-emerald-800">✓ Đã khóa bản cũ</span>`;
+        banner.innerHTML = '<span><strong>🔔 VERSION CONTROL:</strong> ' + job.versionAlert + '</span><span class="font-semibold text-emerald-800">✓ Đã khóa bản cũ</span>';
       } else {
         banner.classList.add("hidden");
       }
 
       document.getElementById("centralRepoBody").innerHTML = job.documents.map((doc, idx) => {
         const ext = doc.fileObj && doc.fileObj.name.includes(".") ? doc.fileObj.name.split(".").pop() : "pdf";
-        const stdName = `${job.jobNo}_${doc.code}_V${doc.version}_${job.dateStr}.${ext}`;
+        const stdName = job.jobNo + "_" + doc.code + "_V" + doc.version + "_" + job.dateStr + "." + ext;
 
         if (doc.status === "locked") {
-          return `
-            <tr class="bg-slate-100 text-slate-400">
-              <td class="py-3 px-3 font-mono text-xs">${doc.code}</td>
-              <td class="py-3 px-3 font-mono text-xs line-through">${stdName}</td>
-              <td class="py-3 px-3 text-xs">Bản cũ (${doc.origName})</td>
-              <td class="py-3 px-3 text-center"><span class="text-xs bg-slate-200 px-2 py-0.5 rounded font-semibold">V${doc.version} • Khóa</span></td>
-              <td class="py-3 px-3 text-right"><span class="text-xs font-semibold">🔒 Đã khóa</span></td>
-            </tr>
-          `;
+          return (
+            '<tr class="bg-slate-100 text-slate-400">' +
+              '<td class="py-3 px-3 font-mono text-xs">' + doc.code + '</td>' +
+              '<td class="py-3 px-3 font-mono text-xs line-through">' + stdName + '</td>' +
+              '<td class="py-3 px-3 text-xs">Bản cũ (' + doc.origName + ')</td>' +
+              '<td class="py-3 px-3 text-center"><span class="text-xs bg-slate-200 px-2 py-0.5 rounded font-semibold">V' + doc.version + ' • Khóa</span></td>' +
+              '<td class="py-3 px-3 text-right"><span class="text-xs font-semibold">🔒 Đã khóa</span></td>' +
+            '</tr>'
+          );
         }
 
-        return `
-          <tr class="bg-white hover:bg-blue-50/30">
-            <td class="py-3 px-3 font-mono text-xs font-bold text-blue-800">${doc.code}</td>
-            <td class="py-3 px-3 font-mono text-xs font-semibold text-slate-900">${stdName}</td>
-            <td class="py-3 px-3 text-xs text-slate-600">
-              <div class="mb-0.5"><span class="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-semibold">File gốc DN: ${doc.origName}</span></div>
-              <div>${doc.extractedNote}</div>
-            </td>
-            <td class="py-3 px-3 text-center"><span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">V${doc.version} • Chuẩn</span></td>
-            <td class="py-3 px-3 text-right space-x-1">
-              <button onclick="previewDoc(${idx})" class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded">Xem</button>
-              <button onclick="downloadDoc(${idx})" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-2.5 py-1 rounded shadow-sm">⬇ Tải về</button>
-            </td>
-          </tr>
-        `;
+        return (
+          '<tr class="bg-white hover:bg-blue-50/30">' +
+            '<td class="py-3 px-3 font-mono text-xs font-bold text-blue-800">' + doc.code + '</td>' +
+            '<td class="py-3 px-3 font-mono text-xs font-semibold text-slate-900">' + stdName + '</td>' +
+            '<td class="py-3 px-3 text-xs text-slate-600">' +
+              '<div class="mb-0.5"><span class="text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-semibold">File gốc DN: ' + doc.origName + '</span></div>' +
+              '<div>' + doc.extractedNote + '</div>' +
+            '</td>' +
+            '<td class="py-3 px-3 text-center"><span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">V' + doc.version + ' • Chuẩn</span></td>' +
+            '<td class="py-3 px-3 text-right space-x-1">' +
+              '<button type="button" onclick="previewDoc(' + idx + ')" class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded">Xem</button>' +
+              '<button type="button" onclick="downloadDoc(' + idx + ')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-2.5 py-1 rounded shadow-sm">⬇ Tải file</button>' +
+            '</td>' +
+          '</tr>'
+        );
       }).join("");
     }
 
     function renderStep4(job) {
       const fields = [
         { k: "Doanh nghiệp NK", v: job.customer },
-        { k: "Loại hình / Mã HS", v: `${job.importType} | ${job.hsCode}` },
+        { k: "Loại hình / Mã HS", v: job.importType + " | " + job.hsCode },
         { k: "Số Vận đơn (B/L)", v: job.blNo },
         { k: "Số Invoice", v: job.invoiceNo },
         { k: "Tên hàng khai báo", v: job.goodsName },
         { k: "Số lượng / Quy cách", v: job.qtyText },
-        { k: "Trọng lượng (Net / Gross)", v: `${job.netWeight} / ${job.grossWeight}` },
-        { k: "Tổng trị giá & ĐK", v: `${job.totalValue} (${job.incoPod})` }
+        { k: "Trọng lượng (Net / Gross)", v: job.netWeight + " / " + job.grossWeight },
+        { k: "Tổng trị giá & ĐK", v: job.totalValue + " (" + job.incoPod + ")" }
       ];
-      document.getElementById("ecusSummaryGrid").innerHTML = fields.map(f => `
-        <div class="bg-white border border-slate-200 rounded-lg p-2.5">
-          <div class="text-[11px] text-slate-500">${f.k}</div>
-          <div class="font-bold text-slate-800 mt-0.5 truncate" title="${f.v}">${f.v || "—"}</div>
-        </div>
-      `).join("");
+      document.getElementById("ecusSummaryGrid").innerHTML = fields.map(f =>
+        '<div class="bg-white border border-slate-200 rounded-lg p-2.5">' +
+          '<div class="text-[11px] text-slate-500">' + f.k + '</div>' +
+          '<div class="font-bold text-slate-800 mt-0.5 truncate" title="' + f.v + '">' + (f.v || "—") + '</div>' +
+        '</div>'
+      ).join("");
 
       document.getElementById("ecusXmlPreview").textContent = buildEcusXmlString(job);
     }
@@ -1315,28 +1311,30 @@ Bộ phận Chứng từ - U&I Logistics.`;
     }
 
     function buildEcusXmlString(job) {
-      return `<?xml version="1.0" encoding="UTF-8"?>
-<ECUS5_VNACCS_DECLARATION>
-  <System>ONP - U&amp;I LOGISTICS ERP</System>
-  <JobNo>${escapeXml(job.jobNo)}</JobNo>
-  <DeclarationType>${escapeXml(job.importType)}</DeclarationType>
-  <Importer>${escapeXml(job.customer)}</Importer>
-  <Seller>${escapeXml(job.sellerInv)}</Seller>
-  <Shipper>${escapeXml(job.shipperBl)}</Shipper>
-  <InvoiceNo>${escapeXml(job.invoiceNo)}</InvoiceNo>
-  <BillOfLading>${escapeXml(job.blNo)}</BillOfLading>
-  <PortOfLoading>${escapeXml(job.pol)}</PortOfLoading>
-  <PortOfDischarge>${escapeXml(job.incoPod)}</PortOfDischarge>
-  <ContainerSeal>${escapeXml(job.contSeal)}</ContainerSeal>
-  <Item line="1">
-    <HSCode>${escapeXml(job.hsCode)}</HSCode>
-    <Description>${escapeXml(job.goodsName)}</Description>
-    <Quantity>${escapeXml(job.qtyText)}</Quantity>
-    <NetWeight>${escapeXml(job.netWeight)}</NetWeight>
-    <GrossWeight>${escapeXml(job.grossWeight)}</GrossWeight>
-    <InvoiceValue>${escapeXml(job.totalValue)}</InvoiceValue>
-  </Item>
-</ECUS5_VNACCS_DECLARATION>`;
+      return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<ECUS5_VNACCS_DECLARATION>\n' +
+        '  <System>ONP - U&amp;I LOGISTICS ERP</System>\n' +
+        '  <JobNo>' + escapeXml(job.jobNo) + '</JobNo>\n' +
+        '  <DeclarationType>' + escapeXml(job.importType) + '</DeclarationType>\n' +
+        '  <Importer>' + escapeXml(job.customer) + '</Importer>\n' +
+        '  <Seller>' + escapeXml(job.sellerInv) + '</Seller>\n' +
+        '  <Shipper>' + escapeXml(job.shipperBl) + '</Shipper>\n' +
+        '  <InvoiceNo>' + escapeXml(job.invoiceNo) + '</InvoiceNo>\n' +
+        '  <BillOfLading>' + escapeXml(job.blNo) + '</BillOfLading>\n' +
+        '  <PortOfLoading>' + escapeXml(job.pol) + '</PortOfLoading>\n' +
+        '  <PortOfDischarge>' + escapeXml(job.incoPod) + '</PortOfDischarge>\n' +
+        '  <ContainerSeal>' + escapeXml(job.contSeal) + '</ContainerSeal>\n' +
+        '  <Item line="1">\n' +
+        '    <HSCode>' + escapeXml(job.hsCode) + '</HSCode>\n' +
+        '    <Description>' + escapeXml(job.goodsName) + '</Description>\n' +
+        '    <Quantity>' + escapeXml(job.qtyText) + '</Quantity>\n' +
+        '    <NetWeight>' + escapeXml(job.netWeight) + '</NetWeight>\n' +
+        '    <GrossWeight>' + escapeXml(job.grossWeight) + '</GrossWeight>\n' +
+        '    <InvoiceValue>' + escapeXml(job.totalValue) + '</InvoiceValue>\n' +
+        '  </Item>\n' +
+        '</ECUS5_VNACCS_DECLARATION>'
+      );
     }
 
     function previewDoc(idx) {
@@ -1344,18 +1342,19 @@ Bộ phận Chứng từ - U&I Logistics.`;
       const doc = job.documents[idx];
       if (!doc || doc.status === "locked") return;
       const ext = doc.fileObj && doc.fileObj.name.includes(".") ? doc.fileObj.name.split(".").pop() : "pdf";
-      const stdName = `${job.jobNo}_${doc.code}_V${doc.version}_${job.dateStr}.${ext}`;
-      document.getElementById("pvTitle").textContent = `${doc.typeLabel} — ${stdName}`;
+      const stdName = job.jobNo + "_" + doc.code + "_V" + doc.version + "_" + job.dateStr + "." + ext;
+      document.getElementById("pvTitle").textContent = doc.typeLabel + " — " + stdName;
       document.getElementById("pvContent").textContent =
-        `TỆP GỐC DOANH NGHIỆP TẢI LÊN: ${doc.origName}
-` +
-        `TÊN CHUẨN HÓA TRÊN ONP: ${stdName}
-
-` +
-        `DỮ LIỆU ĐÃ ĐỒNG BỘ TỪ BƯỚC 2:
-${doc.extractedNote}`;
+        "TỆP GỐC DOANH NGHIỆP TẢI LÊN: " + doc.origName + "\n" +
+        "TÊN CHUẨN HÓA TRÊN ONP: " + stdName + "\n\n" +
+        "DỮ LIỆU ĐÃ ĐỒNG BỘ TỪ BƯỚC 2:\n" + doc.extractedNote;
       document.getElementById("previewModal").classList.remove("hidden");
       document.getElementById("previewModal").classList.add("flex");
+    }
+
+    function closePreviewModal() {
+      document.getElementById("previewModal").classList.add("hidden");
+      document.getElementById("previewModal").classList.remove("flex");
     }
 
     function downloadDoc(idx) {
@@ -1368,7 +1367,7 @@ ${doc.extractedNote}`;
         const url = URL.createObjectURL(doc.fileObj);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `${job.jobNo}_${doc.code}_V${doc.version}_${job.dateStr}.${ext}`;
+        a.download = job.jobNo + "_" + doc.code + "_V" + doc.version + "_" + job.dateStr + "." + ext;
         a.click();
         URL.revokeObjectURL(url);
       }
@@ -1378,24 +1377,24 @@ ${doc.extractedNote}`;
       const job = jobsData[currentJobId];
       const activeDocs = job.documents.filter(d => d.status === "active");
       const zip = new JSZip();
-      const folder = zip.folder(`${job.jobNo}_BoChungTuTrungTam`);
+      const folder = zip.folder(job.jobNo + "_BoChungTuTrungTam");
 
       for (const doc of activeDocs) {
         if (doc.fileObj) {
           const ext = doc.fileObj.name.includes(".") ? doc.fileObj.name.split(".").pop() : "pdf";
-          folder.file(`${job.jobNo}_${doc.code}_V${doc.version}_${job.dateStr}.${ext}`, doc.fileObj);
+          folder.file(job.jobNo + "_" + doc.code + "_V" + doc.version + "_" + job.dateStr + "." + ext, doc.fileObj);
         }
       }
-      folder.file(`${job.jobNo}_ECUS5_Import.xml`, buildEcusXmlString(job));
+      folder.file(job.jobNo + "_ECUS5_Import.xml", buildEcusXmlString(job));
 
       const blob = await zip.generateAsync({ type: "blob" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${job.jobNo}_BoChungTuTrungTam_ONP.zip`;
+      a.download = job.jobNo + "_BoChungTuTrungTam_ONP.zip";
       a.click();
       URL.revokeObjectURL(url);
-      logAudit("Tải trọn bộ ZIP", `Xuất gói chứng từ chuẩn hóa lô ${job.jobNo}`);
+      logAudit("Tải trọn bộ ZIP", "Xuất gói chứng từ chuẩn hóa lô " + job.jobNo);
     }
 
     function downloadEcusXml() {
@@ -1404,10 +1403,10 @@ ${doc.extractedNote}`;
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${job.jobNo}_ECUS5_Import.xml`;
+      a.download = job.jobNo + "_ECUS5_Import.xml";
       a.click();
       URL.revokeObjectURL(url);
-      logAudit("Xuất XML ECUS5", `Xuất tệp khai báo VNACCS/ECUS5 lô ${job.jobNo}`);
+      logAudit("Xuất XML ECUS5", "Xuất tệp khai báo VNACCS/ECUS5 lô " + job.jobNo);
     }
 
     // =========================================================================
@@ -1415,7 +1414,7 @@ ${doc.extractedNote}`;
     // =========================================================================
     function openNewJobModal() {
       const seq = String(Object.keys(jobsData).length + 1).padStart(4, "0");
-      document.getElementById("njJobNo").value = `UI-IMP-2612-${seq}`;
+      document.getElementById("njJobNo").value = "UI-IMP-2612-" + seq;
       document.getElementById("njInitialFiles").value = "";
       document.getElementById("newJobModal").classList.remove("hidden");
       document.getElementById("newJobModal").classList.add("flex");
@@ -1445,7 +1444,7 @@ ${doc.extractedNote}`;
       });
 
       jobsData[jobNo] = {
-        jobNo,
+        jobNo: jobNo,
         customer: "", importType: "", hsCode: "", goodsName: "", incoPod: "",
         invoiceNo: "", blNo: "", qtyText: "", grossWeight: "", netWeight: "",
         totalValue: "", pol: "", contSeal: "", sellerInv: "", shipperBl: "",
@@ -1454,7 +1453,7 @@ ${doc.extractedNote}`;
         ocrScanned: false,
         step2Confirmed: false,
         versionAlert: "",
-        documents,
+        documents: documents,
         aiChecks: [],
         checklist1: [
           { id: "l1_1", name: "Hợp đồng thương mại (Sale Contract)", desc: "Xác nhận điều kiện giao hàng & trị giá", checked: false },
@@ -1468,7 +1467,7 @@ ${doc.extractedNote}`;
       };
 
       currentJobId = jobNo;
-      logAudit("Khởi tạo lô hàng", `Tạo mới lô ${jobNo} (${initFiles.length} tệp đính kèm)`);
+      logAudit("Khởi tạo lô hàng", "Tạo mới lô " + jobNo + " (" + initFiles.length + " tệp đính kèm)");
       closeNewJobModal();
       switchSidebarView("workflow");
       loadJob(jobNo);
@@ -1480,7 +1479,7 @@ ${doc.extractedNote}`;
     function openVersionModal() {
       const job = jobsData[currentJobId];
       document.getElementById("vcDocSelect").innerHTML = job.documents
-        .map((d, i) => d.status === "active" ? `<option value="${i}">${d.code} — ${d.origName} (V${d.version})</option>` : "")
+        .map((d, i) => d.status === "active" ? '<option value="' + i + '">' + d.code + ' — ' + d.origName + ' (V' + d.version + ')</option>' : "")
         .join("");
       document.getElementById("versionModal").classList.remove("hidden");
       document.getElementById("versionModal").classList.add("flex");
@@ -1507,11 +1506,11 @@ ${doc.extractedNote}`;
         origName: file ? file.name : oldDoc.origName,
         version: newVer,
         status: "active",
-        extractedNote: `[Bản sửa đổi V${newVer}: ${note}] — ${oldDoc.extractedNote}`,
+        extractedNote: "[Bản sửa đổi V" + newVer + ": " + note + "] — " + oldDoc.extractedNote,
         fileObj: file || oldDoc.fileObj
       });
 
-      job.versionAlert = `Chứng từ [${oldDoc.code}] đã nâng cấp lên V${newVer} (${note}). Phiên bản V${oldDoc.version} đã bị khóa tự động!`;
+      job.versionAlert = "Chứng từ [" + oldDoc.code + "] đã nâng cấp lên V" + newVer + " (" + note + "). Phiên bản V" + oldDoc.version + " đã bị khóa tự động!";
       logAudit("Version Control", job.versionAlert);
       closeVersionModal();
       renderStep1(job);
