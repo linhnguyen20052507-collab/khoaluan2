@@ -7,22 +7,16 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; }
-    .master-card { transition: all 0.2s ease; }
-    .master-card:focus-within { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15); }
-    .spinner { border: 3px solid #e2e8f0; border-top: 3px solid #0284c7; border-radius: 50%; width: 18px; height: 18px; animation: spin 0.8s linear infinite; display: inline-block; }
-    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-  </style>
+  <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body class="min-h-screen flex bg-slate-100">
 
-  <!-- ==================== LEFT SIDEBAR (ERP LAYOUT) ==================== -->
+  <!-- ==================== LEFT SIDEBAR ==================== -->
   <aside class="w-64 bg-[#0b192c] text-white flex-shrink-0 hidden lg:flex flex-col justify-between sticky top-0 h-screen">
-    <div>
-      <!-- Brand -->
-      <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+    <div class="flex-1 flex flex-col min-h-0 overflow-y-auto">
+      <div class="p-5 border-b border-slate-800 flex items-center gap-3 shrink-0">
         <div class="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center font-extrabold text-white text-base shadow">UI</div>
         <div>
           <div class="font-bold text-sm tracking-wide">ONP - U&I</div>
@@ -30,26 +24,35 @@
         </div>
       </div>
 
-      <!-- Menu -->
-      <div class="p-4 space-y-1.5">
+      <div class="p-4 space-y-1.5 shrink-0">
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Phân hệ kiểm soát & khai báo</div>
-        <button onclick="switchMainTab('workflow')" id="menu-workflow" class="w-full text-left px-3 py-2.5 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center gap-2.5 shadow-sm">
+        <button onclick="controller.onSwitchMainTab('workflow')" id="menu-workflow" class="w-full text-left px-3 py-2.5 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center gap-2.5 shadow-sm">
           <span>⚡</span> Quy trình Xử lý Lô hàng (4 Bước)
         </button>
-        <button onclick="switchMainTab('prompt')" id="menu-prompt" class="w-full text-left px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold flex items-center gap-2.5 transition">
+        <button onclick="controller.onSwitchMainTab('prompt')" id="menu-prompt" class="w-full text-left px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold flex items-center gap-2.5 transition">
           <span>🧠</span> Cấu hình AI Prompt & API Key
         </button>
-        <button onclick="switchMainTab('checklist')" id="menu-checklist" class="w-full text-left px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold flex items-center gap-2.5 transition">
+        <button onclick="controller.onSwitchMainTab('checklist')" id="menu-checklist" class="w-full text-left px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold flex items-center gap-2.5 transition">
           <span>📋</span> Thư viện Checklist 2 Lớp
         </button>
-        <button onclick="switchMainTab('audit')" id="menu-audit" class="w-full text-left px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold flex items-center gap-2.5 transition">
+        <button onclick="controller.onSwitchMainTab('audit')" id="menu-audit" class="w-full text-left px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold flex items-center gap-2.5 transition">
           <span>🕒</span> Nhật ký Hệ thống (Audit Log)
         </button>
       </div>
+
+      <!-- DANH SÁCH LÔ HÀNG ĐÃ TẠO -->
+      <div class="px-4 pt-3 pb-4 border-t border-slate-800/80 flex-1 flex flex-col min-h-0">
+        <div class="flex items-center justify-between px-1 mb-2 shrink-0">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Lô hàng đã tạo</span>
+          <button type="button" onclick="controller.onCreateNewShipment()" class="text-[11px] font-bold text-sky-400 hover:text-sky-300">
+            + Mới
+          </button>
+        </div>
+        <div id="created-shipments-list" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+      </div>
     </div>
 
-    <!-- Bottom User Profile -->
-    <div class="p-4 border-t border-slate-800 flex items-center gap-3">
+    <div class="p-4 border-t border-slate-800 flex items-center gap-3 shrink-0">
       <div class="w-9 h-9 rounded-full bg-slate-700 flex items-center justify-center font-bold text-xs text-sky-300">XL</div>
       <div>
         <div class="text-xs font-bold text-white">Chuyên viên XLCT</div>
@@ -67,10 +70,10 @@
         <div>
           <div class="text-xs font-extrabold text-blue-700 uppercase tracking-wide flex items-center gap-2">
             ONP - U&I LOGISTICS ERP • KIỂM TRA ĐẦU VÀO & BỘ CHỨNG TỪ TRUNG TÂM
-            <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px]">AI Schema-Strict v9.0</span>
+            <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px]">MVC Architecture v9.1</span>
           </div>
           <div class="text-xs text-slate-600 mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span>Job No: <strong class="text-slate-900">UI-IMP-2612-0001</strong></span>
+            <span>Job No: <strong id="top-job-no" class="text-slate-900">UI-IMP-2612-0001</strong></span>
             <span>Khách hàng: <strong id="top-importer" class="text-slate-900">Chưa tải chứng từ</strong></span>
             <span>Loại hình: <strong id="top-decl" class="text-blue-700">A11</strong></span>
             <span>Mã HS: <strong id="top-hs" class="text-emerald-700">—</strong></span>
@@ -78,10 +81,10 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <button onclick="switchMainTab('prompt')" class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5">
+          <button onclick="controller.onSwitchMainTab('prompt')" class="px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5">
             <span>🔑</span> <span id="api-badge-text">AI Prompt Engine (Sẵn sàng)</span>
           </button>
-          <button onclick="resetAll()" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">
+          <button type="button" onclick="controller.onCreateNewShipment()" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">
             + Tạo Lô hàng Mới
           </button>
         </div>
@@ -93,33 +96,31 @@
 
       <!-- STEP TABS -->
       <div class="bg-white p-2 rounded-xl border border-slate-200 shadow-sm grid grid-cols-2 md:grid-cols-4 gap-2 text-xs font-bold">
-        <button onclick="switchStep(1)" id="step-btn-1" class="py-2.5 px-3 rounded-lg bg-[#0b192c] text-white text-center transition">
+        <button onclick="controller.onSwitchStep(1)" id="step-btn-1" class="py-2.5 px-3 rounded-lg bg-[#0b192c] text-white text-center transition">
           Bước 1: Tiếp nhận & Trích xuất Master
         </button>
-        <button onclick="switchStep(2)" id="step-btn-2" class="py-2.5 px-3 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-center transition">
+        <button onclick="controller.onSwitchStep(2)" id="step-btn-2" class="py-2.5 px-3 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-center transition">
           Bước 2: Đối chiếu chéo 5 Chứng từ
         </button>
-        <button onclick="switchStep(3)" id="step-btn-3" class="py-2.5 px-3 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-center transition">
+        <button onclick="controller.onSwitchStep(3)" id="step-btn-3" class="py-2.5 px-3 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-center transition">
           Bước 3: Kiểm tra Checklist & Red-Flag
         </button>
-        <button onclick="switchStep(4)" id="step-btn-4" class="py-2.5 px-3 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-center transition">
+        <button onclick="controller.onSwitchStep(4)" id="step-btn-4" class="py-2.5 px-3 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-center transition">
           Bước 4: Đồng bộ ECUS5 & Phân luồng Cảnh báo
         </button>
       </div>
 
-      <!-- ==================== STEP 1 ==================== -->
+      <!-- STEP 1 -->
       <div id="step-panel-1" class="space-y-6">
-
-        <!-- UPLOAD CARD -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
             <div>
               <h2 class="text-sm font-extrabold text-slate-800 uppercase">1. Tải bộ chứng từ lô hàng (Invoice, Packing List, B/L, C/O, Arrival Notice)</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Hệ thống áp dụng <strong>Schema Prompt 15 chỉ tiêu</strong> kết hợp bộ lọc chống nhiễu (loại bỏ Overleaf Notes, Notify Party, số điện thoại/fax) để trích xuất chính xác.</p>
+              <p class="text-xs text-slate-500 mt-0.5">Hệ thống áp dụng <strong>Schema Prompt 15 chỉ tiêu</strong> kết hợp bộ lọc chống nhiễu để trích xuất chính xác.</p>
             </div>
             <label class="cursor-pointer px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm inline-flex items-center gap-2 shrink-0">
               <span>📂 Tải chứng từ lên (PDF / Ảnh)</span>
-              <input type="file" id="file-input" multiple accept=".pdf,image/*" class="hidden" onchange="handleFiles(event)" />
+              <input type="file" id="file-input" multiple accept=".pdf,image/*" class="hidden" onchange="controller.onFilesUploaded(event)" />
             </label>
           </div>
 
@@ -128,7 +129,6 @@
             <p class="text-[11px] text-slate-400 mt-1">Hỗ trợ đọc đồng thời nhiều file PDF (kể cả file scan CamScanner) & ảnh chụp chứng từ</p>
           </div>
 
-          <!-- FILE STATUS LIST -->
           <div id="uploaded-wrapper" class="hidden mt-4 space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold text-slate-700">Chứng từ đã tiếp nhận (<span id="doc-count">0</span> file):</span>
@@ -136,12 +136,11 @@
             </div>
             <div id="doc-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
 
-            <!-- RAW OCR INSPECTOR -->
             <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
               <button onclick="document.getElementById('raw-ocr-box').classList.toggle('hidden')" class="text-[11px] font-bold text-slate-600 hover:text-blue-600">
                 🔍 Xem văn bản thô AI đã đọc từ từng chứng từ
               </button>
-              <button onclick="reRunExtraction()" class="text-[11px] font-bold text-blue-600 hover:underline">
+              <button onclick="controller.onReRunExtraction()" class="text-[11px] font-bold text-blue-600 hover:underline">
                 ↻ Chạy lại kiểm tra 15 ô
               </button>
             </div>
@@ -149,7 +148,6 @@
           </div>
         </div>
 
-        <!-- MASTER DATA 15 FIELDS -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="bg-[#0b192c] px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -161,20 +159,18 @@
             </div>
           </div>
 
-          <div id="master-grid" class="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            <!-- 15 cards rendered here -->
-          </div>
+          <div id="master-grid" class="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
 
           <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
             <span class="text-xs text-slate-500">Mỗi ô hiển thị đúng nguồn chứng từ trích xuất. Bấm trực tiếp vào ô nếu cần hiệu chỉnh thủ công.</span>
-            <button id="btn-step-2" onclick="switchStep(2)" disabled class="px-5 py-2.5 rounded-lg text-xs font-bold bg-slate-300 text-slate-500 cursor-not-allowed transition">
+            <button id="btn-step-2" onclick="controller.onSwitchStep(2)" disabled class="px-5 py-2.5 rounded-lg text-xs font-bold bg-slate-300 text-slate-500 cursor-not-allowed transition">
               Tiếp tục sang Bước 2: Đối chiếu chéo 5 File →
             </button>
           </div>
         </div>
       </div>
 
-      <!-- ==================== STEP 2 ==================== -->
+      <!-- STEP 2 -->
       <div id="step-panel-2" class="hidden space-y-6">
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="bg-[#0b192c] px-6 py-4 flex items-center justify-between">
@@ -182,7 +178,7 @@
               <h2 class="text-white font-bold text-sm uppercase">BẢNG SỐ LIỆU ĐỐI CHIẾU CHÉO 5 FILE (SC/PO ↔ INVOICE ↔ PKL ↔ B/L GỐC ↔ C/O)</h2>
               <p class="text-slate-300 text-xs mt-0.5">So sánh độc lập dữ liệu trích xuất từ từng chứng từ để phát hiện sai lệch trước khi lên tờ khai</p>
             </div>
-            <button onclick="switchStep(1)" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold">← Quay lại Bước 1</button>
+            <button onclick="controller.onSwitchStep(1)" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold">← Quay lại Bước 1</button>
           </div>
 
           <div class="overflow-x-auto">
@@ -202,14 +198,14 @@
           </div>
 
           <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end">
-            <button onclick="switchStep(3)" class="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">
+            <button onclick="controller.onSwitchStep(3)" class="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">
               Tiếp tục sang Bước 3: Kiểm tra Checklist & Red-Flag →
             </button>
           </div>
         </div>
       </div>
 
-      <!-- ==================== STEP 3 ==================== -->
+      <!-- STEP 3 -->
       <div id="step-panel-3" class="hidden space-y-6">
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
           <div class="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -217,18 +213,18 @@
               <h2 class="text-sm font-extrabold text-slate-800 uppercase">KIỂM TRA CHECKLIST 2 LỚP & CẢNH BÁO RED-FLAG TỰ ĐỘNG</h2>
               <p class="text-xs text-slate-500">Rà soát tính hợp lệ của bộ chứng từ theo quy chuẩn nghiệp vụ tại Công ty Cổ phần Logistics U&I</p>
             </div>
-            <button onclick="switchStep(2)" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">← Quay lại Bước 2</button>
+            <button onclick="controller.onSwitchStep(2)" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">← Quay lại Bước 2</button>
           </div>
           <div id="red-flag-list" class="space-y-3"></div>
           <div class="pt-3 border-t border-slate-200 flex justify-end">
-            <button onclick="switchStep(4)" class="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">
+            <button onclick="controller.onSwitchStep(4)" class="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">
               Tiếp tục sang Bước 4: Đồng bộ ECUS5 & Phân luồng →
             </button>
           </div>
         </div>
       </div>
 
-      <!-- ==================== STEP 4 ==================== -->
+      <!-- STEP 4 -->
       <div id="step-panel-4" class="hidden space-y-6">
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-5">
           <div class="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -237,8 +233,8 @@
               <p class="text-xs text-slate-500">Xuất dữ liệu chuẩn hóa 15 chỉ tiêu và gửi cảnh báo cho XLCT, TTHQ và OPS</p>
             </div>
             <div class="flex gap-2">
-              <button onclick="switchStep(3)" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">← Quay lại Bước 3</button>
-              <button onclick="downloadCSV()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">⬇ Xuất file CSV cho ECUS5</button>
+              <button onclick="controller.onSwitchStep(3)" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">← Quay lại Bước 3</button>
+              <button onclick="controller.onDownloadXLSX()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">⬇ Xuất file XLSX cho ECUS5</button>
             </div>
           </div>
           <div id="final-dispatch-box" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
@@ -253,16 +249,16 @@
         <div class="flex items-center justify-between border-b border-slate-200 pb-3">
           <div>
             <h2 class="text-base font-extrabold text-slate-800">CẤU HÌNH SYSTEM PROMPT CHUẨN HÓA 15 CHỈ TIÊU & GEMINI API</h2>
-            <p class="text-xs text-slate-500">Bạn có thể nhập Gemini API Key (miễn phí từ Google AI Studio) để AI đọc hiểu ngữ cảnh sâu hơn, hoặc dùng ngay bộ trích xuất Offline thông minh tích hợp sẵn.</p>
+            <p class="text-xs text-slate-500">Nhập Gemini API Key để AI đọc hiểu ngữ cảnh sâu hơn, hoặc dùng ngay bộ trích xuất Offline thông minh tích hợp sẵn.</p>
           </div>
-          <button onclick="switchMainTab('workflow')" class="px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold">← Quay lại Quy trình</button>
+          <button onclick="controller.onSwitchMainTab('workflow')" class="px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold">← Quay lại Quy trình</button>
         </div>
 
         <div class="space-y-2">
-          <label class="text-xs font-bold text-slate-700">Gemini API Key (Tùy chọn — để trống hệ thống vẫn chạy Offline Engine v9.0):</label>
+          <label class="text-xs font-bold text-slate-700">Gemini API Key (Tùy chọn — để trống hệ thống vẫn chạy Offline Engine v9.1):</label>
           <div class="flex gap-2">
             <input type="password" id="gemini-api-key" placeholder="AIzaSy..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono" />
-            <button onclick="saveApiKey()" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">Lưu API Key</button>
+            <button onclick="controller.onSaveApiKey()" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">Lưu API Key</button>
           </div>
         </div>
 
@@ -278,7 +274,7 @@
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-200 pb-3">
           <h2 class="text-base font-extrabold text-slate-800">THƯ VIỆN CHECKLIST KIỂM SOÁT CHỨNG TỪ 2 LỚP (U&I LOGISTICS)</h2>
-          <button onclick="switchMainTab('workflow')" class="px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold">← Quay lại Quy trình</button>
+          <button onclick="controller.onSwitchMainTab('workflow')" class="px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold">← Quay lại Quy trình</button>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div class="p-4 rounded-xl bg-blue-50 border border-blue-200 space-y-2">
@@ -306,7 +302,7 @@
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-200 pb-3">
           <h2 class="text-base font-extrabold text-slate-800">NHẬT KÝ KIỂM TRA HỆ THỐNG (AUDIT LOG)</h2>
-          <button onclick="switchMainTab('workflow')" class="px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold">← Quay lại Quy trình</button>
+          <button onclick="controller.onSwitchMainTab('workflow')" class="px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold">← Quay lại Quy trình</button>
         </div>
         <div id="audit-log-list" class="space-y-2 text-xs font-mono text-slate-700"></div>
       </div>
@@ -314,827 +310,17 @@
 
   </div>
 
+  <!-- NẠP CÁC TẦNG MVC THEO ĐÚNG THỨ TỰ PHỤ THUỘC -->
+  <script src="app/config/Constants.js"></script>
+  <script src="app/models/ShipmentModel.js"></script>
+  <script src="app/services/OcrService.js"></script>
+  <script src="app/services/ExtractorService.js"></script>
+  <script src="app/views/ShipmentView.js"></script>
+  <script src="app/controllers/ShipmentController.js"></script>
   <script>
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
-
-    // ==================== 15-FIELD STRICT SCHEMA PROMPT ====================
-    const DEFAULT_SYSTEM_PROMPT = `Bạn là Chuyên gia Kiểm soát Chứng từ Hải quan Nhập khẩu tại Công ty Cổ phần Logistics U&I.
-Nhiệm vụ: Đọc toàn bộ văn bản từ bộ chứng từ lô hàng (Commercial Invoice, Packing List, Bill of Lading, C/O, Arrival Notice) và trích xuất CHÍNH XÁC 15 chỉ tiêu Master Data dưới đây dưới dạng JSON thuần túy.
-
-QUY TẮC BẮT BUỘC ĐỂ TRÁNH NHẦM DỮ LIỆU:
-1. "importer" (1. Khách hàng nhập khẩu): Lấy tên công ty tại mục CONSIGNEE / SOLD TO / IMPORTER / BUYER. TUYỆT ĐỐI KHÔNG lấy dòng "Notify party (No claim shall attach...)" và KHÔNG lấy đại lý giao nhận ở mục "For delivery please apply to" (như WORLDWIDE LINK LOGISTICS). Cắt bỏ địa chỉ, số điện thoại phía sau tên công ty.
-2. "declType" (2. Loại hình tờ khai): Mặc định "A11" đối với hàng nhập kinh doanh tiêu dùng, hoặc lấy mã loại hình nếu chứng từ ghi rõ (A11, A12, E31, E21...).
-3. "hsCode" (3. Mã HS Code 8 số): Chỉ lấy mã số phân loại hàng hóa (6 đến 8 chữ số) đi kèm chữ "HS Code", "H.S.", "Commodity Code" hoặc nằm trong cột mô tả hàng hóa trên B/L và C/O (ví dụ: 84719010, 84733090). TUYỆT ĐỐI KHÔNG lấy số điện thoại (Tel/Fax), mã số thuế (Tax code), số tài khoản ngân hàng hay số tham chiếu C/O.
-4. "incotermsPod" (4. Incoterms & Cảng đến POD): Ghép điều kiện giao hàng (FOB, CIF, CFR, EXW...) từ Invoice với Cảng dỡ hàng (Port of Discharge / Place of Delivery) từ B/L hoặc C/O (ví dụ: "FOB HOCHIMINH, VIETNAM"). Bỏ qua nếu ô POD trên Invoice bị gõ nhầm điều khoản thanh toán.
-5. "goodsName" (5. Tên Mặt hàng TM & KH): Lấy tên thương mại thực tế của hàng hóa trên Invoice/PKL/B/L (ví dụ: "Barcode Scanner iData J16-BT; RS232 Cable and power adapter"). TUYỆT ĐỐI KHÔNG lấy câu giải thích ở mặt sau C/O ("Description and Coding System...").
-6. "invoiceNo" (6. Số Hóa đơn Invoice No): Lấy mã số hóa đơn thương mại (ví dụ: "IDATA13" từ "INV NO: SC No:Idata13" hoặc "C.I no.: Idata13"). Bắt buộc phải là mã chứng từ thực tế, KHÔNG lấy chữ tiếng Anh thông thường như "shall".
-7. "blNo" (7. Số Vận đơn B/L gốc): Lấy số B/L tại mục "B/L No." trên Bill of Lading (ví dụ: "LSUHCM26100041SZS").
-8. "pkgCbm" (8. Số kiện & Thể tích / SL): Lấy tổng số kiện và số khối từ PKL/B/L (ví dụ: "7 CARTONS / 0.616 CBM").
-9. "grossWeight" (9. Trọng lượng Gross Weight): Lấy tổng trọng lượng cả bì kèm đơn vị (ví dụ: "121.000 KGS").
-10. "netWeight" (10. Trọng lượng Net Weight): Lấy tổng trọng lượng tịnh kèm đơn vị (ví dụ: "121.000 KGS" hoặc tổng các dòng trọng lượng trên PKL/C/O).
-11. "totalAmount" (11. Tổng trị giá thanh toán): Lấy tổng số tiền thanh toán cuối cùng ở dòng TOTAL trên Commercial Invoice kèm loại tiền (ví dụ: "4,995.00 USD"). TUYỆT ĐỐI KHÔNG lấy số thứ tự ô trên C/O (như "13.").
-12. "originPol" (12. Xuất xứ / Cảng đi POL): Ghép nước xuất xứ trên C/O với Cảng xếp hàng (Port of Loading) trên B/L (ví dụ: "CHINA / SHENZHEN, CHINA").
-13. "containerSeal" (13. Số Container & Số Seal): Lấy đủ số Container (4 chữ cái + 7 số) và số Seal đi kèm trên B/L (ví dụ: "TWIU4032041 / WHAD131052").
-14. "seller" (14. Người bán Seller Invoice): Lấy tên công ty xuất khẩu tại mục SELLER / FROM trên Commercial Invoice (ví dụ: "WUXI IDATA TECHNOLOGY COMPANY LTD."). TUYỆT ĐỐI KHÔNG lấy câu cam kết "The undersigned hereby declares...".
-15. "shipper" (15. Người gửi hàng Shipper B/L): Lấy tên công ty gửi hàng tại mục SHIPPER trên Bill of Lading. TUYỆT ĐỐI KHÔNG lấy câu cam kết "The undersigned hereby declares...".`;
-
-    document.getElementById('system-prompt-editor').value = DEFAULT_SYSTEM_PROMPT;
-
-    const MASTER_FIELDS = [
-      { id: 'importer', label: '1. Khách hàng nhập khẩu', placeholder: 'Tên công ty nhập khẩu (Consignee)' },
-      { id: 'declType', label: '2. Loại hình tờ khai', placeholder: 'VD: A11' },
-      { id: 'hsCode', label: '3. Mã HS Code (8 số)', placeholder: 'VD: 84719010' },
-      { id: 'incotermsPod', label: '4. Incoterms & Cảng đến (POD)', placeholder: 'VD: FOB HOCHIMINH, VIETNAM' },
-      { id: 'goodsName', label: '5. Tên Mặt hàng (TM & KH)', placeholder: 'Mô tả hàng hóa trên Invoice/B/L' },
-      { id: 'invoiceNo', label: '6. Số Hóa đơn (Invoice No)', placeholder: 'VD: IDATA13' },
-      { id: 'blNo', label: '7. Số Vận đơn (B/L gốc)', placeholder: 'VD: LSUHCM26100041SZS' },
-      { id: 'pkgCbm', label: '8. Số kiện & Thể tích / SL', placeholder: 'VD: 7 CARTONS / 0.616 CBM' },
-      { id: 'grossWeight', label: '9. Trọng lượng Gross Weight', placeholder: 'VD: 121.000 KGS' },
-      { id: 'netWeight', label: '10. Trọng lượng Net Weight', placeholder: 'VD: 121.000 KGS' },
-      { id: 'totalAmount', label: '11. Tổng trị giá thanh toán', placeholder: 'VD: 4,995.00 USD' },
-      { id: 'originPol', label: '12. Xuất xứ / Cảng đi (POL)', placeholder: 'VD: CHINA / SHENZHEN, CHINA' },
-      { id: 'containerSeal', label: '13. Số Container & Số Seal', placeholder: 'VD: TWIU4032041 / WHAD131052' },
-      { id: 'seller', label: '14. Người bán (Seller Invoice)', placeholder: 'Tên người bán trên Invoice' },
-      { id: 'shipper', label: '15. Người gửi hàng (Shipper B/L)', placeholder: 'Tên người gửi hàng trên B/L' }
-    ];
-
-    let docs = [];
-    let masterData = {};
-    let masterSources = {};
-    let perDocData = { invoice: {}, pkl: {}, bl: {}, co: {} };
-    let auditLogs = [];
-
-    function logAudit(msg) {
-      const time = new Date().toLocaleTimeString('vi-VN');
-      auditLogs.unshift(`[${time}] ${msg}`);
-      document.getElementById('audit-log-list').innerHTML = auditLogs.map(l => `<div class="p-2.5 bg-slate-50 rounded border border-slate-200">${escapeHtml(l)}</div>`).join('');
-    }
-
-    function saveApiKey() {
-      const key = document.getElementById('gemini-api-key').value.trim();
-      if (key) {
-        localStorage.setItem('ui_gemini_key', key);
-        document.getElementById('api-badge-text').textContent = 'Gemini AI API (Đã kết nối)';
-        alert('Đã lưu Gemini API Key! Hệ thống sẽ dùng AI + Schema 15 chỉ tiêu để bóc tách chứng từ.');
-      } else {
-        localStorage.removeItem('ui_gemini_key');
-        document.getElementById('api-badge-text').textContent = 'AI Prompt Engine (Sẵn sàng)';
-      }
-    }
-
-    // Load saved API key if any
-    const savedKey = localStorage.getItem('ui_gemini_key');
-    if (savedKey) {
-      document.getElementById('gemini-api-key').value = savedKey;
-      document.getElementById('api-badge-text').textContent = 'Gemini AI API (Đã kết nối)';
-    }
-
-    function escapeHtml(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    // ==================== RENDER 15 MASTER CARDS ====================
-    function renderMasterCards() {
-      const grid = document.getElementById('master-grid');
-      grid.innerHTML = MASTER_FIELDS.map(f => {
-        const val = masterData[f.id] || '';
-        const src = masterSources[f.id] || '';
-        const ok = val.trim().length > 0;
-        return `
-          <div class="master-card rounded-xl border ${ok ? 'border-emerald-400 bg-emerald-50/25' : 'border-slate-200 bg-white'} p-3.5">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <label for="f-${f.id}" class="text-[11px] font-bold text-slate-600">${f.label}</label>
-              ${ok
-                ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${escapeHtml(src)}</span>`
-                : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-400">Trống</span>`}
-            </div>
-            <input
-              id="f-${f.id}"
-              type="text"
-              value="${escapeHtml(val)}"
-              placeholder="${f.placeholder}"
-              oninput="handleManualInput('${f.id}', this.value)"
-              class="w-full text-xs sm:text-sm font-bold text-slate-900 bg-white border border-slate-200 focus:border-blue-500 focus:outline-none rounded-lg px-2.5 py-1.5"
-            />
-          </div>
-        `;
-      }).join('');
-      syncHeaderAndButtons();
-    }
-
-    function handleManualInput(id, val) {
-      masterData[id] = val;
-      if (val.trim() && !masterSources[id]) masterSources[id] = 'Nhập tay';
-      const el = document.getElementById(`f-${id}`);
-      if (el) {
-        const card = el.closest('.master-card');
-        if (val.trim()) {
-          card.classList.remove('border-slate-200', 'bg-white');
-          card.classList.add('border-emerald-400', 'bg-emerald-50/25');
-        } else {
-          card.classList.remove('border-emerald-400', 'bg-emerald-50/25');
-          card.classList.add('border-slate-200', 'bg-white');
-        }
-      }
-      syncHeaderAndButtons();
-    }
-
-    function syncHeaderAndButtons() {
-      const count = MASTER_FIELDS.filter(f => (masterData[f.id] || '').trim().length > 0).length;
-      const badge = document.getElementById('master-badge');
-      const btn2 = document.getElementById('btn-step-2');
-
-      document.getElementById('top-importer').textContent = masterData.importer || 'Chưa tải chứng từ';
-      document.getElementById('top-decl').textContent = masterData.declType || 'A11';
-      document.getElementById('top-hs').textContent = masterData.hsCode || '—';
-
-      if (count === 15) {
-        badge.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-white shadow-sm whitespace-nowrap';
-        badge.textContent = '✓ Đã trích xuất đầy đủ 15/15 chỉ tiêu';
-      } else if (count > 0) {
-        badge.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30 whitespace-nowrap';
-        badge.textContent = `⚠ Đã đạt ${count}/15 chỉ tiêu (Còn thiếu ${15 - count})`;
-      } else {
-        badge.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30 whitespace-nowrap';
-        badge.textContent = 'Chờ tải chứng từ (0/15 chỉ tiêu)';
-      }
-
-      if (count > 0) {
-        btn2.disabled = false;
-        btn2.className = 'px-5 py-2.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm cursor-pointer transition';
-      } else {
-        btn2.disabled = true;
-        btn2.className = 'px-5 py-2.5 rounded-lg text-xs font-bold bg-slate-300 text-slate-500 cursor-not-allowed transition';
-      }
-    }
-
-    // ==================== FILE INGESTION & OCR ====================
-    async function handleFiles(event) {
-      const files = Array.from(event.target.files || []);
-      if (!files.length) return;
-
-      document.getElementById('uploaded-wrapper').classList.remove('hidden');
-      const statusEl = document.getElementById('processing-status');
-
-      for (const file of files) {
-        statusEl.innerHTML = `<span class="spinner"></span> Đang đọc: ${escapeHtml(file.name)}...`;
-        let raw = '';
-        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-          raw = await readPdfText(file);
-        } else if (file.type.startsWith('image/')) {
-          raw = await readImageOcr(file);
-        }
-
-        const clean = stripNoiseBlocks(raw);
-        const type = detectDocType(file.name, clean);
-        docs.push({ name: file.name, type, raw, clean });
-        logAudit(`Tiếp nhận chứng từ "${file.name}" -> Nhận diện: ${type}`);
-      }
-
-      renderDocCards();
-      document.getElementById('raw-ocr-box').textContent = docs.map(d => `=== [${d.type}] ${d.name} ===
-${d.clean}`).join('
-
-');
-      await reRunExtraction();
-      statusEl.innerHTML = `<span class="text-emerald-600">✓ Đã kiểm tra xong ${docs.length} chứng từ</span>`;
-      event.target.value = '';
-    }
-
-    async function readPdfText(file) {
-      const buf = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-      let out = '';
-
-      for (let p = 1; p <= pdf.numPages; p++) {
-        const page = await pdf.getPage(p);
-        const tc = await page.getTextContent();
-        const items = tc.items || [];
-        let lines = [];
-        let lastY = null;
-        let cur = [];
-
-        for (const it of items) {
-          const y = Math.round(it.transform[5]);
-          if (lastY === null || Math.abs(y - lastY) <= 4) {
-            cur.push(it.str);
-            if (lastY === null) lastY = y;
-          } else {
-            lines.push(cur.join(' '));
-            cur = [it.str];
-            lastY = y;
-          }
-        }
-        if (cur.length) lines.push(cur.join(' '));
-        const pageStr = lines.join('
-').trim();
-
-        // Skip C/O Overleaf Notes back pages completely
-        if (/OVERLEAF NOTES|Harmonized Commodity Description and Coding System|subsequent amendments thereto/i.test(pageStr)) {
-          continue;
-        }
-
-        if (pageStr.replace(/\s+/g, '').length < 35 && window.Tesseract) {
-          const vp = page.getViewport({ scale: 2.0 });
-          const canvas = document.createElement('canvas');
-          canvas.width = vp.width;
-          canvas.height = vp.height;
-          await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-          const ocr = await Tesseract.recognize(canvas, 'eng');
-          out += `
-` + ocr.data.text;
-        } else {
-          out += `
-` + pageStr;
-        }
-      }
-      return out.trim();
-    }
-
-    async function readImageOcr(file) {
-      if (!window.Tesseract) return '';
-      const ocr = await Tesseract.recognize(file, 'eng');
-      return (ocr.data.text || '').trim();
-    }
-
-    function stripNoiseBlocks(text) {
-      if (!text) return '';
-      let t = text.split(/OVERLEAF NOTES/i)[0];
-      t = t.split(/Harmonized Commodity Description and Coding System/i)[0];
-
-      // Remove lines that cause false positives across B/L, C/O, Invoice
-      const badLinePatterns = [
-        /Notify party\s*\(No claim shall attach.*$/gim,
-        /No claim shall attach for failure to notify.*$/gim,
-        /The undersigned hereby declares.*$/gim,
-        /subsequent amendments thereto.*$/gim,
-        /RECEIVED the goods in apparent good order.*$/gim,
-        /Weight,\s*measures,\s*marks,\s*numbers.*$/gim,
-        /In accepting this B\/L.*$/gim,
-        /One of the Bs\/L must be surrendered.*$/gim,
-        /IN WITNESS whereof.*$/gim,
-        /Được quét bằng CamScanner/gi
-      ];
-      for (const rx of badLinePatterns) {
-        t = t.replace(rx, '');
-      }
-      return t;
-    }
-
-    function detectDocType(name, text) {
-      const n = name.toLowerCase();
-      const u = text.toUpperCase();
-      if (n.includes('inv') || (/COMMERCIAL INVOICE|C\.I NO|INV NO/i.test(u) && !/PACKING LIST/i.test(n) && !/BILL OF LADING/i.test(u))) {
-        return 'Commercial Invoice';
-      }
-      if (n.includes('pkl') || n.includes('pack') || (/PACKING LIST/i.test(u) && !/BILL OF LADING/i.test(u))) {
-        return 'Packing List';
-      }
-      if (n.includes('bl') || n.includes('hbl') || n.includes('mbl') || /BILL OF LADING|B\/L NO|LADEN ON BOARD|SHIPPER/i.test(u)) {
-        return 'Bill of Lading (B/L)';
-      }
-      if (n.includes('fe') || n.includes('co') || /CERTIFICATE OF ORIGIN|FORM E|FORM D|FORM AK|FORM VK/i.test(u)) {
-        return 'Certificate of Origin (C/O)';
-      }
-      return 'Chứng từ lô hàng';
-    }
-
-    function renderDocCards() {
-      document.getElementById('doc-count').textContent = docs.length;
-      document.getElementById('doc-cards').innerHTML = docs.map((d, i) => `
-        <div class="p-2.5 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(d.name)}</div>
-            <span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">${escapeHtml(d.type)}</span>
-          </div>
-          <button onclick="removeDoc(${i})" class="text-rose-500 hover:text-rose-700 font-bold text-xs px-1.5">✕</button>
-        </div>
-      `).join('');
-    }
-
-    function removeDoc(idx) {
-      docs.splice(idx, 1);
-      renderDocCards();
-      if (!docs.length) {
-        resetAll();
-      } else {
-        reRunExtraction();
-      }
-    }
-
-    // ==================== STRICT 15-FIELD EXTRACTION ENGINE ====================
-    async function reRunExtraction() {
-      if (!docs.length) return;
-      const apiKey = document.getElementById('gemini-api-key').value.trim();
-
-      // If user configured a Gemini API key, call Gemini 2.5 Flash directly with the 15-field System Prompt
-      if (apiKey) {
-        try {
-          const statusEl = document.getElementById('processing-status');
-          statusEl.innerHTML = `<span class="spinner"></span> Gemini AI đang đối chiếu 15 chỉ tiêu theo System Prompt...`;
-          const combinedDocs = docs.map(d => `--- FILE: ${d.name} (${d.type}) ---
-${d.clean}`).join('
-
-');
-          const sysPrompt = document.getElementById('system-prompt-editor').value;
-
-          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [{
-                  text: `${sysPrompt}
-
-DỮ LIỆU BỘ CHỨNG TỪ TẢI LÊN:
-${combinedDocs}
-
-Trả về DUY NHẤT một object JSON với 15 keys: importer, declType, hsCode, incotermsPod, goodsName, invoiceNo, blNo, pkgCbm, grossWeight, netWeight, totalAmount, originPol, containerSeal, seller, shipper.`
-                }]
-              }],
-              generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
-            })
-          });
-
-          const json = await resp.json();
-          const rawJsonText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (rawJsonText) {
-            const parsed = JSON.parse(rawJsonText);
-            masterData = {};
-            masterSources = {};
-            for (const f of MASTER_FIELDS) {
-              masterData[f.id] = parsed[f.id] || '';
-              masterSources[f.id] = masterData[f.id] ? 'Gemini AI' : '';
-            }
-            extractPerDocForStep2();
-            renderMasterCards();
-            logAudit('Hoàn tất trích xuất 15 chỉ tiêu qua Gemini AI API.');
-            return;
-          }
-        } catch (err) {
-          console.warn('Gemini API fallback sang Offline Engine:', err);
-          logAudit('Lỗi kết nối Gemini API, tự động chuyển sang Offline Schema Engine v9.0.');
-        }
-      }
-
-      // Offline Schema-Strict Engine v9.0 (Calibrated for Invoice, PKL, B/L, C/O)
-      extractPerDocForStep2();
-      reconcileMasterFromDocs();
-      renderMasterCards();
-      logAudit('Hoàn tất trích xuất & đối chiếu 15 chỉ tiêu bằng Schema Engine v9.0.');
-    }
-
-    function cleanEntityName(raw) {
-      if (!raw) return '';
-      let s = raw.replace(/[
-]+/g, ' ').replace(/\s+/g, ' ').trim();
-      // Reject known non-company lines
-      if (/^(?:NOTIFY PARTY|NO CLAIM|SAME AS|TO ORDER|COMPLETE NAME|EXPORTER|CONSIGNEE|SHIPPER|FOR DELIVERY|WORLDWIDE LINK)/i.test(s)) {
-        return '';
-      }
-      // Cut off street address / contact info
-      s = s.split(/(?:217\/|218\/|11\/F|WUXI \(BINHU\)|GAOLANG|BUI DINH TUY|NGUYEN DUY CUNG|TEL|FAX|TAX|MST|EMAIL|ATTN|ADD|ADDRESS|ROOM|FLOOR|DISTRICT|WARD|STREET|NO\.\d)/i)[0].trim();
-      // Match corporate suffix cleanly
-      const m = s.match(/^(.+?(?:JOINT\s+STOCK\s+COMPANY|CO\.,?\s*LTD\.?|COMPANY\s+LIMITED|COMPANY\s+LTD\.?|LIMITED|JSC|CORP\.?|CORPORATION|INC\.?))/i);
-      if (m) s = m[1].trim();
-      s = s.replace(/[,;:-]+$/, '').trim();
-      return s.length >= 4 ? s : '';
-    }
-
-    function parseDocFields(doc) {
-      // Remove "For delivery please apply to" section on B/L so forwarder agent is never confused with Consignee
-      let t = doc.clean.split(/For delivery(?:\s+of\s+goods)?\s+please apply to/i)[0];
-      const lines = t.split(/
-+/).map(x => x.trim()).filter(Boolean);
-      const out = {};
-
-      // 1. Importer / Consignee
-      for (let i = 0; i < lines.length; i++) {
-        if (/(?:SOLD TO|CONSIGNEE|PRODUCTS CONSIGNED TO|IMPORTER|BUYER)/i.test(lines[i])) {
-          // Look ahead up to 3 lines for actual company name
-          for (let j = i; j <= Math.min(i + 3, lines.length - 1); j++) {
-            const stripped = lines[j].replace(/^.*?(?:SOLD TO|CONSIGNEE(?:\s*\([^)]*\))?|2\.?\s*PRODUCTS CONSIGNED TO(?:\s*\([^)]*\))?|IMPORTER|BUYER)\s*:?/i, '').trim();
-            if (!stripped || /NOTIFY PARTY|NO CLAIM|COMPLETE NAME/i.test(stripped)) continue;
-            const c = cleanEntityName(stripped);
-            if (c) {
-              out.importer = c;
-              break;
-            }
-          }
-          if (out.importer) break;
-        }
-      }
-
-      // 2. Declaration Type
-      const decl = t.match(/(A11|A12|A41|E31|E21|G11|B11)/);
-      if (decl) out.declType = decl[1];
-
-      // 3. HS Code (collect all valid HS codes near HS keyword or right under item description; ignore phone/fax)
-      const hsSet = new Set();
-      const hsRegexes = [
-        /(?:H\.?S\.?\s*CODE|HS\s*NO|COMMODITY\s*CODE|TARIFF)\s*:?\s*(\d{6,8})/gi,
-        /(84\d{6}|85\d{6}|39\d{6}|73\d{6}|90\d{6}|94\d{6}|48\d{6}|44\d{6})/g
-      ];
-      for (const rx of hsRegexes) {
-        let m;
-        while ((m = rx.exec(t)) !== null) {
-          const code = m[1];
-          const before = t.slice(Math.max(0, m.index - 25), m.index);
-          if (!/(?:TEL|FAX|PHONE|TAX|MST|SERIAL|REFERENCE|NO\.999)/i.test(before)) {
-            hsSet.add(code);
-          }
-        }
-      }
-      if (hsSet.size > 0) {
-        // Prefer 8-digit HS codes if available, else 6-digit
-        const allCodes = Array.from(hsSet);
-        const eightDigits = allCodes.filter(c => c.length === 8);
-        out.hsCode = (eightDigits.length ? eightDigits : allCodes).join(', ');
-      }
-
-      // 4. Incoterms & POD
-      const incoM = t.match(/(EXW|FCA|FAS|FOB|CFR|CIF|CPT|CIP|DAP|DPU|DDP)/);
-      let pod = '';
-      const podM = t.match(/(?:PORT OF DISCHARGE|PLACE OF DELIVERY)\s*:?\s*
-?\s*([A-Z][A-Z\s,()]{3,35})/i);
-      if (podM) {
-        const candPod = podM[1].split(/
-|(?:PLACE OF|PORT OF|B\/L|VESSEL|PAYMENT)/i)[0].trim();
-        if (!/\d{2,3}%|PAYMENT/i.test(candPod)) pod = candPod;
-      }
-      if (incoM || pod) {
-        out.incotermsPod = [incoM ? incoM[1] : '', pod].filter(Boolean).join(' ');
-      }
-
-      // 5. Goods Description
-      const goodsList = [];
-      for (let i = 0; i < lines.length; i++) {
-        // Match numbered item rows like "1 | Barcode Scanner iData J16-BT" or lines after DESCRIPTION
-        const rowM = lines[i].match(/^[1-9]\s*\|\s*([A-Za-z][A-Za-z0-9\s\-(),\/]{4,60})/);
-        if (rowM) {
-          const g = rowM[1].split('|')[0].trim();
-          if (!/^(?:PCS|SET|CARTONS|KGS|CONTRACT)/i.test(g)) goodsList.push(g);
-        }
-      }
-      if (goodsList.length > 0) {
-        out.goodsName = Array.from(new Set(goodsList)).join('; ');
-      } else {
-        // Fallback for B/L or C/O description block
-        const descIdx = lines.findIndex(l => /said to contain|DESCRIPTION OF PACKAGES|DESCRIPTION OF PRODUCTS/i.test(l));
-        if (descIdx !== -1) {
-          const collected = [];
-          for (let j = descIdx + 1; j <= Math.min(descIdx + 5, lines.length - 1); j++) {
-            const cleanL = lines[j].replace(/^\|\s*/, '').trim();
-            if (/^(?:BARCODE|PARTS OF|[A-Z][A-Z\s\-]{4,45})$/.test(cleanL) && !/CONTRACT|CARTONS|KGS|CBM|TOTAL|HS CODE/i.test(cleanL)) {
-              collected.push(cleanL);
-            }
-          }
-          if (collected.length) out.goodsName = Array.from(new Set(collected)).join(' / ');
-        }
-      }
-
-      // 6. Invoice No (handles "INV NO: SC No:Idata13", "C.I no.: Idata13", "INVOICE NO: ...")
-      const invM = t.match(/(?:C\.I\s*NO\.?|INV(?:OICE)?\s*NO\.?)\s*:?\s*(?:SC\s*NO\.?\s*:?\s*)?([A-Z0-9][A-Z0-9\-\/]{2,20})/i);
-      if (invM && /\d/.test(invM[1])) {
-        out.invoiceNo = invM[1].trim();
-      }
-
-      // 7. B/L No
-      const blM = t.match(/B\/L\s*NO\.?\s*:?\s*
-?\s*([A-Z0-9]{8,22})/i) || t.match(/([A-Z]{5,6}\d{6,10}[A-Z0-9]{0,4})/);
-      if (blM && /\d{4,}/.test(blM[1]) && !/^[A-Z]{4}\d{7}$/.test(blM[1])) {
-        out.blNo = blM[1].trim();
-      }
-
-      // 8. Packages & CBM
-      const pkgM = t.match(/(\d{1,5})\s*(CARTONS|CTNS|PALLETS|PLTS|PKGS|PACKAGES|BUNDLES|CASES)/i);
-      const cbmM = t.match(/(\d+(?:[.,]\d+)?)\s*(CBM|M3)/i);
-      if (pkgM || cbmM) {
-        out.pkgCbm = [pkgM ? `${pkgM[1]} ${pkgM[2].toUpperCase()}` : '', cbmM ? `${cbmM[1]} CBM` : ''].filter(Boolean).join(' / ');
-      }
-
-      // 9. Gross Weight
-      const gwM = t.match(/(\d{1,3}(?:,\d{3})*(?:\.\d+)?)\s*KGS/i);
-      if (gwM) {
-        out.grossWeight = `${gwM[1]} KGS`;
-      }
-
-      // 10. Net Weight (if explicit NET WEIGHT exists use it; else on PKL/C/O sum or match total KGS)
-      const nwExplicit = t.match(/NET\s*WEIGHT[^0-9
-]{0,15}(\d{1,3}(?:,\d{3})*(?:\.\d+)?)\s*KGS/i);
-      if (nwExplicit) {
-        out.netWeight = `${nwExplicit[1]} KGS`;
-      } else if (doc.type === 'Packing List' && gwM) {
-        out.netWeight = `${gwM[1]} KGS`;
-      }
-
-      // 11. Total Amount (handles both $4.995,00 and $4,995.00 on TOTAL row)
-      const totM = t.match(/TOTAL[^
-]{0,40}?\$\s*(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2}))/i)
-                || t.match(/TOTAL\s*(?:AMOUNT|VALUE)?\s*:?\s*(?:USD|\$)?\s*(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2}))/i);
-      if (totM) {
-        out.totalAmount = `${totM[1]} USD`;
-      }
-
-      // 12. Origin / POL
-      const polM = t.match(/(?:PORT OF LOADING|PLACE OF LOADING|FROM)\s*:?\s*
-?\s*([A-Z][A-Z\s,]{2,28})/i);
-      const orgM = t.match(/PRODUCED IN\s*
-?\s*([A-Z]{3,20})/i);
-      const polStr = polM ? polM[1].split(/
-|(?:TO|PORT|PLACE|VESSEL|B\/L)/i)[0].trim() : '';
-      const orgStr = orgM ? orgM[1].trim() : '';
-      if (orgStr && polStr && !polStr.toUpperCase().includes(orgStr.toUpperCase())) {
-        out.originPol = `${orgStr} / ${polStr}`;
-      } else if (polStr || orgStr) {
-        out.originPol = polStr || orgStr;
-      }
-
-      // 13. Container & Seal (e.g., TWIU4032041/40'HQ/ WHAD131052)
-      const contSealM = t.match(/([A-Z]{4}\d{7})\s*\/\s*(?:20'|40'|45')?[A-Z0-9']*\s*\/\s*([A-Z0-9]{5,12})/i);
-      if (contSealM) {
-        out.containerSeal = `${contSealM[1].toUpperCase()} / ${contSealM[2].toUpperCase()}`;
-      } else {
-        const contOnly = t.match(/([A-Z]{4}\d{7})/);
-        if (contOnly) out.containerSeal = contOnly[1].toUpperCase();
-      }
-
-      // 14 & 15. Seller & Shipper
-      for (let i = 0; i < lines.length; i++) {
-        if (/(?:SELLER|FROM|SHIPPER|PRODUCTS CONSIGNED FROM)/i.test(lines[i])) {
-          for (let j = i; j <= Math.min(i + 3, lines.length - 1); j++) {
-            const stripped = lines[j].replace(/^.*?(?:SELLER|FROM|SHIPPER|1\.?\s*PRODUCTS CONSIGNED FROM(?:\s*\([^)]*\))?)\s*:?/i, '').trim();
-            if (!stripped || /PACKING LIST|COMMERCIAL INVOICE|GAOLANG|DUPLICATE|ORIGINAL/i.test(stripped)) continue;
-            const c = cleanEntityName(stripped);
-            if (c) {
-              if (doc.type === 'Bill of Lading (B/L)') out.shipper = c;
-              else out.seller = c;
-              break;
-            }
-          }
-          if (out.seller || out.shipper) break;
-        }
-      }
-
-      return out;
-    }
-
-    function extractPerDocForStep2() {
-      perDocData = { invoice: {}, pkl: {}, bl: {}, co: {} };
-      for (const d of docs) {
-        const parsed = parseDocFields(d);
-        if (d.type === 'Commercial Invoice') Object.assign(perDocData.invoice, parsed);
-        else if (d.type === 'Packing List') Object.assign(perDocData.pkl, parsed);
-        else if (d.type === 'Bill of Lading (B/L)') Object.assign(perDocData.bl, parsed);
-        else Object.assign(perDocData.co, parsed);
-      }
-    }
-
-    function reconcileMasterFromDocs() {
-      masterData = {};
-      masterSources = {};
-
-      const sourcePriority = {
-        importer: [['invoice', 'Invoice'], ['bl', 'B/L'], ['co', 'C/O'], ['pkl', 'PKL']],
-        declType: [['bl', 'B/L'], ['invoice', 'Invoice']],
-        hsCode: [['bl', 'B/L'], ['co', 'C/O'], ['invoice', 'Invoice']],
-        incotermsPod: [['invoice', 'Invoice'], ['bl', 'B/L'], ['co', 'C/O']],
-        goodsName: [['invoice', 'Invoice'], ['bl', 'B/L'], ['co', 'C/O'], ['pkl', 'PKL']],
-        invoiceNo: [['invoice', 'Invoice'], ['co', 'C/O'], ['pkl', 'PKL']],
-        blNo: [['bl', 'B/L'], ['co', 'C/O']],
-        pkgCbm: [['bl', 'B/L'], ['pkl', 'PKL'], ['co', 'C/O']],
-        grossWeight: [['pkl', 'PKL'], ['bl', 'B/L'], ['co', 'C/O']],
-        netWeight: [['pkl', 'PKL'], ['co', 'C/O'], ['bl', 'B/L']],
-        totalAmount: [['invoice', 'Invoice'], ['co', 'C/O']],
-        originPol: [['co', 'C/O'], ['bl', 'B/L'], ['invoice', 'Invoice']],
-        containerSeal: [['bl', 'B/L'], ['pkl', 'PKL']],
-        seller: [['invoice', 'Invoice'], ['co', 'C/O'], ['pkl', 'PKL']],
-        shipper: [['bl', 'B/L'], ['co', 'C/O'], ['invoice', 'Invoice']]
-      };
-
-      for (const f of MASTER_FIELDS) {
-        const fid = f.id;
-        const order = sourcePriority[fid] || [];
-        let val = '';
-        let src = '';
-
-        for (const [bucket, label] of order) {
-          if (perDocData[bucket] && perDocData[bucket][fid]) {
-            val = perDocData[bucket][fid];
-            src = label;
-            break;
-          }
-        }
-
-        // Smart merge for Incoterms + POD when Incoterms is on Invoice and POD is on B/L
-        if (fid === 'incotermsPod') {
-          const invPart = perDocData.invoice.incotermsPod || '';
-          const blPart = perDocData.bl.incotermsPod || '';
-          if (invPart && blPart && !invPart.includes(blPart)) {
-            val = `${invPart} ${blPart}`.replace(/\s+/g, ' ').trim();
-            src = 'Invoice + B/L';
-          }
-        }
-
-        // Smart merge for Origin (C/O) + POL (B/L)
-        if (fid === 'originPol') {
-          const coPart = perDocData.co.originPol || '';
-          const blPart = perDocData.bl.originPol || '';
-          if (coPart && blPart && !blPart.toUpperCase().includes(coPart.toUpperCase())) {
-            val = `${coPart} / ${blPart}`;
-            src = 'C/O + B/L';
-          }
-        }
-
-        if (!val && fid === 'declType' && docs.length > 0) {
-          val = 'A11';
-          src = 'Mặc định NK';
-        }
-
-        masterData[fid] = val;
-        masterSources[fid] = src;
-      }
-    }
-
-    // ==================== NAVIGATION & SUB-STEPS ====================
-    function switchMainTab(tab) {
-      ['workflow', 'prompt', 'checklist', 'audit'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById(`menu-${t}`);
-        if (btn) {
-          btn.className = t === tab
-            ? 'w-full text-left px-3 py-2.5 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center gap-2.5 shadow-sm'
-            : 'w-full text-left px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 text-xs font-semibold flex items-center gap-2.5 transition';
-        }
-      });
-    }
-
-    function switchStep(step) {
-      [1, 2, 3, 4].forEach(s => {
-        document.getElementById(`step-panel-${s}`).classList.toggle('hidden', s !== step);
-        const btn = document.getElementById(`step-btn-${s}`);
-        btn.className = s === step
-          ? 'py-2.5 px-3 rounded-lg bg-[#0b192c] text-white text-center transition'
-          : 'py-2.5 px-3 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-center transition';
-      });
-      if (step === 2) buildStep2Table();
-      if (step === 3) buildStep3RedFlags();
-      if (step === 4) buildStep4Dispatch();
-    }
-
-    function buildStep2Table() {
-      const checkRows = [
-        { name: 'Khách hàng nhập khẩu (Consignee)', key: 'importer' },
-        { name: 'Số Hóa đơn (Invoice No)', key: 'invoiceNo' },
-        { name: 'Số kiện & Thể tích', key: 'pkgCbm' },
-        { name: 'Trọng lượng Gross Weight', key: 'grossWeight' },
-        { name: 'Trọng lượng Net Weight', key: 'netWeight' },
-        { name: 'Tổng trị giá thanh toán', key: 'totalAmount' },
-        { name: 'Mã HS Code', key: 'hsCode' },
-        { name: 'Số Vận đơn (B/L)', key: 'blNo' }
-      ];
-
-      document.getElementById('cross-table-body').innerHTML = checkRows.map(r => {
-        const vInv = perDocData.invoice[r.key] || '—';
-        const vPkl = perDocData.pkl[r.key] || '—';
-        const vBl = perDocData.bl[r.key] || '—';
-        const vCo = perDocData.co[r.key] || '—';
-
-        const vals = [vInv, vPkl, vBl, vCo].filter(x => x !== '—').map(x => x.replace(/\s+/g, '').toUpperCase());
-        const uniq = new Set(vals);
-        let badge = `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">✓ Khớp đồng nhất</span>`;
-        if (uniq.size > 1) {
-          badge = `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">⚠ Chênh lệch giữa chứng từ</span>`;
-        } else if (!masterData[r.key]) {
-          badge = `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">✕ Thiếu dữ liệu</span>`;
-        }
-
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="p-3.5 font-bold text-slate-800">${r.name}</td>
-            <td class="p-3.5 text-slate-700">${escapeHtml(vInv)}</td>
-            <td class="p-3.5 text-slate-700">${escapeHtml(vPkl)}</td>
-            <td class="p-3.5 text-slate-700">${escapeHtml(vBl)}</td>
-            <td class="p-3.5 text-slate-700">${escapeHtml(vCo)}</td>
-            <td class="p-3.5">${badge}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function buildStep3RedFlags() {
-      const alerts = [];
-      const missing = MASTER_FIELDS.filter(f => !(masterData[f.id] || '').trim());
-      if (missing.length) {
-        alerts.push({
-          level: 'amber',
-          title: `Cảnh báo thiếu ${missing.length} chỉ tiêu Master Data`,
-          desc: `Các ô chưa có dữ liệu: ${missing.map(m => m.label).join(', ')}. Vui lòng bổ sung tại Bước 1 trước khi truyền ECUS5.`
-        });
-      }
-
-      // Check POD anomaly on Invoice if detected
-      const invRaw = (docs.find(d => d.type === 'Commercial Invoice') || {}).clean || '';
-      if (/PORT OF DESTINATION[\s|]*100%\s*PAYMENT/i.test(invRaw)) {
-        alerts.push({
-          level: 'amber',
-          title: 'Phát hiện lỗi nhập liệu trên Commercial Invoice (Ô Port of Destination)',
-          desc: 'Trên Invoice gốc, mục Port of Destination đang ghi nhầm điều khoản thanh toán ("100% payment in advanced"). Hệ thống đã tự động đối chiếu lấy cảng đến chuẩn từ B/L.'
-        });
-      }
-
-      // Check HS code digits (6-digit on C/O vs 8-digit on B/L)
-      if (perDocData.co.hsCode && perDocData.bl.hsCode && perDocData.co.hsCode !== perDocData.bl.hsCode) {
-        alerts.push({
-          level: 'blue',
-          title: 'Lưu ý đối chiếu mã HS Code giữa B/L (8 số) và C/O Form E (6 số)',
-          desc: `B/L thể hiện mã HS 8 số (${perDocData.bl.hsCode}), trong khi C/O Form E thể hiện 6 số đầu (${perDocData.co.hsCode}) theo quy tắc ACFTA. Hoàn toàn hợp lệ để hưởng ưu đãi thuế quan.`
-        });
-      }
-
-      if (!alerts.length) {
-        alerts.push({
-          level: 'emerald',
-          title: 'Bộ chứng từ đạt chuẩn 100% — Không phát hiện Red-Flag rủi ro',
-          desc: 'Toàn bộ 15 chỉ tiêu Master Data khớp chéo giữa Invoice, Packing List, B/L và C/O.'
-        });
-      }
-
-      document.getElementById('red-flag-list').innerHTML = alerts.map(a => {
-        const styles = {
-          amber: 'bg-amber-50 border-amber-300 text-amber-900',
-          blue: 'bg-blue-50 border-blue-300 text-blue-900',
-          emerald: 'bg-emerald-50 border-emerald-300 text-emerald-900'
-        }[a.level];
-        return `
-          <div class="p-4 rounded-xl border ${styles}">
-            <div class="text-xs font-extrabold">${escapeHtml(a.title)}</div>
-            <p class="text-xs mt-1 opacity-90">${escapeHtml(a.desc)}</p>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function buildStep4Dispatch() {
-      const filled = MASTER_FIELDS.filter(f => (masterData[f.id] || '').trim()).length;
-      document.getElementById('final-dispatch-box').innerHTML = `
-        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
-          <div class="text-[11px] font-bold text-slate-500 uppercase">Bộ phận Xử lý Chứng từ (XLCT)</div>
-          <div class="text-sm font-extrabold text-slate-900 mt-1">Đã kiểm soát ${docs.length} chứng từ (${filled}/15 chỉ tiêu)</div>
-          <p class="text-xs text-slate-600 mt-1">Khách hàng: ${escapeHtml(masterData.importer || '—')}</p>
-        </div>
-        <div class="p-4 rounded-xl border border-blue-200 bg-blue-50/50">
-          <div class="text-[11px] font-bold text-blue-700 uppercase">Bộ phận Thủ tục Hải quan (TTHQ)</div>
-          <div class="text-sm font-extrabold text-blue-900 mt-1">Sẵn sàng truyền tờ khai ${escapeHtml(masterData.declType || 'A11')}</div>
-          <p class="text-xs text-blue-800 mt-1">Mã HS: ${escapeHtml(masterData.hsCode || '—')} | Trị giá: ${escapeHtml(masterData.totalAmount || '—')}</p>
-        </div>
-        <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50">
-          <div class="text-[11px] font-bold text-emerald-700 uppercase">Bộ phận Hiện trường (OPS)</div>
-          <div class="text-sm font-extrabold text-emerald-900 mt-1">Lệnh giao nhận & Cược Cont</div>
-          <p class="text-xs text-emerald-800 mt-1">B/L: ${escapeHtml(masterData.blNo || '—')} | Cont/Seal: ${escapeHtml(masterData.containerSeal || '—')}</p>
-        </div>
-      `;
-    }
-
-    function downloadCSV() {
-      const rows = ['"Chỉ tiêu Master Data","Giá trị chuẩn hóa","Nguồn chứng từ"'];
-      MASTER_FIELDS.forEach(f => {
-        rows.push(`"${f.label}","${(masterData[f.id] || '').replace(/"/g, '""')}","${(masterSources[f.id] || '').replace(/"/g, '""')}"`);
-      });
-      const blob = new Blob(['﻿' + rows.join('
-')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `ECUS5_MasterData_${masterData.invoiceNo || 'LoHang'}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function resetAll() {
-      docs = [];
-      masterData = {};
-      masterSources = {};
-      perDocData = { invoice: {}, pkl: {}, bl: {}, co: {} };
-      document.getElementById('uploaded-wrapper').classList.add('hidden');
-      renderMasterCards();
-      switchStep(1);
-    }
-
-    // Drag & drop
-    const dz = document.getElementById('dropzone');
-    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('border-blue-500', 'bg-blue-50'); });
-    dz.addEventListener('dragleave', () => { dz.classList.remove('border-blue-500', 'bg-blue-50'); });
-    dz.addEventListener('drop', e => {
-      e.preventDefault();
-      dz.classList.remove('border-blue-500', 'bg-blue-50');
-      if (e.dataTransfer.files.length) handleFiles({ target: { files: e.dataTransfer.files } });
-    });
-
-    renderMasterCards();
-    logAudit('Khởi động hệ thống ONP - U&I Logistics ERP (AI Schema-Strict v9.0).');
+    const controller = new App.ShipmentController();
+    window.appController = controller;
+    document.addEventListener('DOMContentLoaded', () => controller.init());
   </script>
 </body>
 </html>
